@@ -1,0 +1,8 @@
+{% set form = hookable_metadata.context.form %}
+<div class="card mb-3">
+    <div class="card-header"><h2 class="card-title">Dostępność u dostawcy</h2></div>
+    <div class="card-body row">
+        <div class="col-md-6">{{ form_row(form.supplierOnHand) }}</div>
+        <div class="col-md-6">{{ form_row(form.supplierLeadDays) }}</div>
+    </div>
+</div>

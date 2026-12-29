@@ -1,0 +1,22 @@
+<header class="as-fhead">
+    {{ include('shop/finder/_picture.html.twig') }}
+    <div class="as-fhead__text">
+        <span class="as-fhead__eyebrow">Części do maszyny</span>
+        <h1 class="as-fhead__title">{{ variant.fullName }}</h1>
+        <p class="as-fhead__engine">{% if variant.engine %}Silnik {{ variant.engine.fullName }}, {{ variant.engine.cylindersLabel }}{% else %}Maszyna bez własnego silnika{% endif %}</p>
+        {% for s in siblings %}
+            <p class="as-fhead__sibling">{{ ux_icon('tabler:alert-triangle', { class: 'icon' }) }} <span>Masz silnik {{ s.engine.fullName }} ({{ s.engine.cylindersLabel }})? <a href="{{ path('app_shop_finder_machine', { slug: s.slug }) }}">Przejdź do {{ s.fullName }}</a></span></p>
+        {% endfor %}
+    </div>
+    <div class="as-fhead__actions">
+        {% if is_active %}
+            <span class="as-garage__badge">{{ ux_icon('tabler:check') }} Twoja maszyna</span>
+        {% else %}
+            <form method="post" action="{{ path('app_shop_finder_choose') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('agrosello_finder') }}">
+                <button class="btn btn-primary" type="submit" name="variant" value="{{ variant.slug }}">{{ ux_icon('tabler:plus', { class: 'icon' }) }} To moja maszyna</button>
+            </form>
+        {% endif %}
+        <a href="{{ path('app_shop_finder') }}">Zmień maszynę</a>
+    </div>
+</header>

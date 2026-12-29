@@ -1,0 +1,17 @@
+{# Przykladowe listy mechanika (ilustracja). #}
+<div class="as-listdemo" role="img" aria-label="Przykład: trzy listy dla różnych klientów i ich maszyn">
+    <p class="as-listdemo__label" aria-hidden="true">Przykład</p>
+    <ul aria-hidden="true">
+        {% for row in [
+            { client: 'Nowak', vehicle: 'MTZ 82', name: 'Przegląd 250 h', parts: '6 części' },
+            { client: 'Kowalski', vehicle: 'Ursus C-360', name: 'Remont układu chłodzenia', parts: '4 części' },
+            { client: 'Zieliński', vehicle: 'Zetor 7211', name: 'Filtry i olej', parts: '5 części' }
+        ] %}
+            <li>
+                <span class="as-listdemo__icon">{{ ux_icon('tabler:tractor') }}</span>
+                <span class="as-listdemo__text"><strong>{{ row.client }} · {{ row.vehicle }}</strong><small>{{ row.name }} · {{ row.parts }}</small></span>
+                <span class="as-listdemo__cart">{{ ux_icon('tabler:shopping-cart-plus') }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

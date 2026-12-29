@@ -1,0 +1,35 @@
+{# Ikony, krotkie nazwy i skroty dla kategorii (po kodzie taksonu). #}
+{% macro taxon_icon(code, class = 'icon') %}
+    {%- set icons = {
+        ciagniki: 'tractor', maszyny: 'settings-2', hydraulika: 'droplet', naped: 'settings',
+        uszczelnienia: 'circle-dashed', elektryka: 'bolt', filtry: 'filter', oleje: 'bottle',
+        opony: 'wheel', narzedzia: 'tool', ogrod: 'trees', bhp: 'helmet',
+        ciagniki_zachodnie: 'world', ciagniki_siedzenia: 'armchair',
+        maszyny_prasy: 'cylinder', maszyny_kosiarki: 'blade', maszyny_plugi: 'shovel', maszyny_siewniki: 'seeding',
+        maszyny_rozrzutniki: 'spray', maszyny_opryskiwacze: 'droplets', maszyny_glebogryzarki: 'propeller',
+        maszyny_ladowacze: 'forklift', maszyny_kombajny: 'wheat'
+    } -%}
+    {{- ux_icon('tabler:' ~ (icons[code] ?? 'category'), { class: class }) -}}
+{% endmacro %}
+
+{# Krotka nazwa i podpis do rzedu kategorii pod naglowkiem. #}
+{% macro taxon_short(taxon) %}
+    {%- set labels = {
+        ciagniki: ['Ciągniki', 'części do ciągników'], maszyny: ['Maszyny', 'części do maszyn'],
+        hydraulika: ['Hydraulika', 'węże, siłowniki'], naped: ['Napęd', 'łożyska, paski'],
+        uszczelnienia: ['Uszczelnienia', 'oringi, simmeringi'], elektryka: ['Elektryka', 'akumulatory, lampy'],
+        filtry: ['Filtry', 'olej, paliwo, powietrze'], oleje: ['Oleje', 'smary, chemia'],
+        opony: ['Opony', 'dętki, felgi'], narzedzia: ['Narzędzia', 'warsztat, spawanie'],
+        ogrod: ['Ogród i las', 'pilarki, kosy'], bhp: ['BHP', 'odzież, obuwie']
+    } -%}
+    {%- set label = labels[taxon.code] ?? [taxon.name, ''] -%}
+    <strong>{{ label[0] }}</strong>{% if label[1] %}<small>{{ label[1] }}</small>{% endif %}
+{% endmacro %}
+
+{# Skrot w kolku dla marek ciagnikow (null = uzyj ikony). #}
+{% macro tractor_badge(code) %}
+    {%- set badges = { ciagniki_mtz: 'MTZ', ciagniki_ursus_c330: 'C-330', ciagniki_ursus_mf: 'MF', ciagniki_t25: 'T-25', ciagniki_zetor: 'Zetor', ciagniki_pronar: 'Pronar' } -%}
+    {{- badges[code] ?? '' -}}
+{% endmacro %}
+
+{% macro taxon_url(taxon) %}{{ path('sylius_shop_product_index', { slug: taxon.slug, _locale: taxon.translation.locale }) }}{% endmacro %}

@@ -1,0 +1,6 @@
+{% set fit = agrosello_garage_fit(hookable_metadata.context.product) %}
+{% if fit and fit.state == 'fits' %}
+    <span class="as-card__fit">{{ ux_icon('tabler:circle-check') }} Pasuje do Twojej maszyny</span>
+{% elseif fit and fit.state == 'not' %}
+    <span class="as-card__fit as-card__fit--not">{{ ux_icon('tabler:circle-x') }} Nie pasuje do Twojej maszyny</span>
+{% endif %}

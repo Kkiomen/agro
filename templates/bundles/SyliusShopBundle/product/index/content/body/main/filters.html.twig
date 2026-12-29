@@ -1,0 +1,12 @@
+<div class="row g-2 align-items-center as-toolbar">
+    {% hook 'filters' %}
+    {% set active = agrosello_category_filters() %}
+    {% if active %}
+        <div class="col-auto d-lg-none as-toolbar__filters">
+            <button type="button" class="btn btn-sm as-filterbtn" data-bs-toggle="offcanvas" data-bs-target="#filtry" aria-controls="filtry">
+                {{ ux_icon('tabler:adjustments-horizontal') }} Filtry{% if active.count %} <span class="as-filterbtn__count">{{ active.count }}</span>{% endif %}
+            </button>
+        </div>
+    {% endif %}
+</div>
+{% include 'shop/category/active_filters.html.twig' %}

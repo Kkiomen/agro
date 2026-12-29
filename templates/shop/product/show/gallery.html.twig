@@ -1,0 +1,27 @@
+{# Galeria towaru z wiecej niz jednym zdjeciem: przesuwanie, strzalki, miniatury (gallery.js). Parametry: product, uid. #}
+{% set total = product.images|length %}
+<div class="as-gal" id="galeria-{{ uid }}" data-as-gallery data-live-ignore role="group" aria-label="Zdjęcia: {{ product.name }}">
+    <div class="as-gal__stage">
+        <ul class="as-gal__track" data-as-gallery-track>
+            {% for image in product.images %}
+                <li class="as-gal__slide">
+                    <a class="as-gallery__main" href="{{ image.path|imagine_filter('sylius_shop_product_original') }}" data-as-gallery-open aria-label="Powiększ zdjęcie {{ loop.index }} z {{ total }}">
+                        <img src="{{ image.path|imagine_filter('sylius_shop_product_large_thumbnail') }}" alt="{{ product.name }} – zdjęcie {{ loop.index }}" width="800" height="600" loading="{{ loop.first ? 'eager' : 'lazy' }}">
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+        <button type="button" class="as-gal__nav as-gal__nav--prev" data-as-gallery-step="-1" aria-label="Poprzednie zdjęcie" disabled>{{ ux_icon('tabler:chevron-left') }}</button>
+        <button type="button" class="as-gal__nav as-gal__nav--next" data-as-gallery-step="1" aria-label="Następne zdjęcie">{{ ux_icon('tabler:chevron-right') }}</button>
+        <span class="as-gal__count" aria-live="polite"><span class="visually-hidden">Zdjęcie </span><span data-as-gallery-current>1</span> / {{ total }}</span>
+    </div>
+    <ul class="as-gal__thumbs" data-as-gallery-thumbs>
+        {% for image in product.images %}
+            <li>
+                <button type="button" class="as-gal__thumb{{ loop.first ? ' is-active' }}" data-as-gallery-go="{{ loop.index0 }}" aria-label="Pokaż zdjęcie {{ loop.index }} z {{ total }}"{{ loop.first ? ' aria-current="true"' }}>
+                    <img src="{{ image.path|imagine_filter('sylius_shop_product_small_thumbnail') }}" alt="" width="80" height="80" loading="lazy">
+                </button>
+            </li>
+        {% endfor %}
+    </ul>
+</div>

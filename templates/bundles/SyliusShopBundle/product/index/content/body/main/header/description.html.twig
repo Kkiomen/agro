@@ -1,0 +1,14 @@
+{% import 'shop/macros.html.twig' as as %}
+{% set taxon = hookable_metadata.context.taxon %}
+
+{% if taxon.description|trim is not empty %}
+    <p class="as-cathead__desc">{{ taxon.description }}</p>
+{% endif %}
+
+{% if taxon.enabledChildren|length > 0 %}
+    <nav class="as-subcats" aria-label="Podkategorie">
+        {% for child in taxon.enabledChildren %}
+            <a class="as-subcats__item" href="{{ as.taxon_url(child) }}">{{ child.name }}</a>
+        {% endfor %}
+    </nav>
+{% endif %}

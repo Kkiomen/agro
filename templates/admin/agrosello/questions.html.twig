@@ -1,0 +1,29 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Pytania o produkty' %}
+{% block page %}
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link {{ filter == 'bez-odpowiedzi' ? 'active' }}" href="{{ path('app_admin_questions', { filtr: 'bez-odpowiedzi' }) }}">Bez odpowiedzi</a></li>
+    <li class="nav-item"><a class="nav-link {{ filter != 'bez-odpowiedzi' ? 'active' }}" href="{{ path('app_admin_questions', { filtr: 'wszystkie' }) }}">Wszystkie</a></li>
+</ul>
+{% if questions is empty %}<div class="card"><div class="card-body text-secondary">Brak pytań.</div></div>{% endif %}
+{% for q in questions %}
+    <form class="card mb-3" method="post" action="{{ path('app_admin_question_answer', { id: q.id }) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+        <div class="card-header d-flex justify-content-between">
+            <div><a href="{{ path('sylius_shop_product_show', { slug: q.product.slug, _locale: 'pl_PL' }) }}#pytania" target="_blank">{{ q.product.name }}</a><div class="text-secondary small">{{ q.authorName }} · {{ q.email }} · {{ q.createdAt|date('d.m.Y H:i') }}</div></div>
+            {% if q.published %}<span class="badge bg-green-lt">opublikowane</span>{% endif %}
+        </div>
+        <div class="card-body">
+            <p class="fw-bold">{{ q.question }}</p>
+            <label class="form-label" for="a{{ q.id }}">Odpowiedź</label>
+            <textarea class="form-control mb-2" id="a{{ q.id }}" name="answer" rows="3">{{ q.answer }}</textarea>
+            <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="publish" value="1" {{ q.published or q.answer is null ? 'checked' }}><span class="form-check-label">Pokaż na stronie produktu</span></label>
+            {% if q.answer is null %}<label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="notify" value="1" checked><span class="form-check-label">Wyślij odpowiedź e-mailem</span></label>{% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <button class="btn btn-ghost-danger" type="submit" name="action" value="delete" onclick="return confirm('Usunąć to pytanie?')">Usuń</button>
+            <button class="btn btn-primary" type="submit" name="action" value="answer">Zapisz odpowiedź</button>
+        </div>
+    </form>
+{% endfor %}
+{% endblock %}

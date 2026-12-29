@@ -1,0 +1,31 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}{{ page_title|default('Katalogi części') }} | AgroSello admin{% endblock %}
+
+{% block body %}
+    {% include '@SyliusAdmin/shared/crud/common/sidebar.html.twig' %}
+    {% include '@SyliusAdmin/shared/crud/common/navbar.html.twig' %}
+    <div class="page-wrapper">
+        {% include '@SyliusAdmin/shared/crud/common/content/flashes.html.twig' %}
+        <div class="page-header d-print-none">
+            <div class="container-xl">
+                <div class="row g-2 align-items-center">
+                    <div class="col">
+                        {% if breadcrumbs is defined %}
+                            <ol class="breadcrumb mb-1">
+                                {% for crumb in breadcrumbs %}
+                                    <li class="breadcrumb-item">{% if crumb.url is defined %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}{{ crumb.label }}{% endif %}</li>
+                                {% endfor %}
+                            </ol>
+                        {% endif %}
+                        <h1 class="page-title">{{ page_title|default('Katalogi części') }}</h1>
+                    </div>
+                    <div class="col-auto d-flex gap-2">{% block actions %}{% endblock %}</div>
+                </div>
+            </div>
+        </div>
+        <div class="page-body">
+            <div class="container-xl">{% block page %}{% endblock %}</div>
+        </div>
+    </div>
+{% endblock %}

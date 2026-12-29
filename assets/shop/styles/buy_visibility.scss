@@ -1,0 +1,147 @@
+// Widocznosc przycisku zakupu (telefon i komputer). Ladowane po agrosello.scss.
+// Pasek pokazuje features.js (initPdpBar), gdy glownego przycisku nie widac na ekranie.
+
+$green-600: #4a9a2f;
+$green-700: #3b7d25;
+$ink: #1d2420;
+$line: #e5e7e2;
+$bar-space: 5rem;
+
+// ---------- Strona produktu: pasek zakupu ----------
+// Stale miejsce pod paskiem, zeby nie zaslanial konca stopki (i zeby strona nie skakala).
+body:has(.as-pdpbar) { padding-bottom: $bar-space; }
+
+.as-pdpbar {
+    visibility: hidden;
+    transition: transform .2s ease-out, visibility 0s .2s;
+    &.is-visible { visibility: visible; transition: transform .2s ease-out; }
+
+    // Ta sama szerokosc co .container naglowka
+    &__inner { display: flex; align-items: center; gap: .75rem; width: 100%; }
+    &__name { display: none; }
+
+    .btn-primary { flex: 1 1 auto; justify-content: center; padding-inline: 1.25rem; font-size: 1.0625rem; }
+
+    &__call {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid $green-600;
+        border-radius: 50%;
+        color: $green-700;
+        svg { width: 1.3rem; height: 1.3rem; }
+        &:focus-visible { outline: 3px solid rgba($green-600, .5); outline-offset: 2px; }
+    }
+
+    @media (max-width: 991.98px) {
+        .as-pdpbar__inner { max-width: none; padding-inline: 0; }
+    }
+
+    @media (min-width: 992px) {
+        display: flex;
+        padding-inline: 0;
+
+        &__inner { gap: 1.5rem; }
+        &__name {
+            display: block;
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            color: $ink;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        &__info { flex: none; align-items: flex-end; }
+        &__call { display: none; }
+        .btn { flex: 0 0 auto; margin-left: 0; }
+        .btn-primary { min-width: 15rem; }
+    }
+}
+
+// Opis i numery stoja teraz pod ramka zakupu
+.as-share--even + .as-pdp__lead { margin-top: 1.25rem; }
+
+// ---------- Strona produktu: jedna ciagla ramka zakupu (cena, dostepnosc, koszyk, lista) ----------
+.as-bb--first { box-shadow: none; }
+// Odstep jako padding: margines formularza wychodzil poza blok i przerywal boczna linie ramki.
+.as-bb--last { margin-bottom: 0; padding-block: .25rem .75rem; border-bottom: 0; border-radius: 0; box-shadow: none; }
+.as-bb--last .as-buyform { margin-top: 0; }
+.as-bb--actions {
+    margin-bottom: .75rem;
+    padding-bottom: .35rem;
+    border-bottom: 1px solid $line;
+    border-radius: 0 0 1.5rem 1.5rem;
+    .as-listlink { border-top: 1px solid $line; border-radius: 0; }
+}
+.as-buybtn { box-shadow: none; }
+
+// Udostepnianie: rowne kolumny na cala szerokosc ramki
+.as-share--even {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: .5rem;
+    .as-share__btn { justify-content: center; min-height: 2.75rem; padding-inline: .35rem; white-space: nowrap; }
+}
+
+// Numer i dopasowanie: wiersze z cienka linia zamiast kolejnych ramek
+.as-pdp__lead + .as-keyno, .as-keyno { padding: .85rem 0; border: 0; border-top: 1px solid $line; border-radius: 0; background: none; }
+.as-keyno { margin-bottom: 0; }
+.as-keyno + .as-fits { padding-top: .85rem; border-top: 1px solid $line; }
+
+// ---------- Karta produktu na listach: podpisany przycisk na cala szerokosc ----------
+.as-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto;
+    grid-template-areas: "link" "stock" "price" "cart";
+}
+
+.as-card__foot > form,
+.as-card__foot > a { width: 100%; margin-top: .75rem; }
+
+.as-card__foot .as-card__cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding-inline: .5rem;
+    border-radius: 999px;
+    font-size: .9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    svg { flex: none; width: 1.2rem; height: 1.2rem; }
+    &:hover { transform: none; }
+    &:focus-visible { outline: 3px solid rgba($green-600, .5); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .as-pdpbar, .as-pdpbar.is-visible { transition: none; }
+}
+
+// Stopka poszerzala strone na telefonie o 12 px, przez co dolny pasek z przyciskiem byl uciety.
+@media (max-width: 991.98px) {
+    .as-footer .row.g-5 { --bs-gutter-x: 1.5rem; }
+}
+
+// Waska kolumna zakupu na laptopie: caly napis "Dodaj do koszyka" miesci sie w przycisku.
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .as-buybtn { padding-inline: .75rem; svg { display: none; } }
+}
+
+// Podpis nad numerem, a w jednym wierszu numer, kopiowanie i pozostale numery
+.as-keyno { row-gap: 0; }
+.as-keyno__label { flex: 0 0 100%; }
+.as-keyno__more { padding-right: 0; }
+.as-fits__label { flex: 0 0 100%; }
+
+// Wezsza kolumna na laptopie: ilosc zajmuje mniej, zeby napis na przycisku mial oddech
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .as-buyform .as-qty__input { width: 1.75rem; }
+    .as-buyform .as-qty__btn { width: 2.25rem; }
+}

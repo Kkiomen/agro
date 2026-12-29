@@ -1,0 +1,100 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Katalogi części do ciągników i maszyn | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+{% set all = tractors|merge(machines) %}
+{% set brands = all|map(m => m.brand)|reduce((carry, b) => b in carry ? carry : carry|merge([b]), []) %}
+{% set ns = { assemblies: 0, parts: 0 } %}
+{% for m in all %}{% set ns = { assemblies: ns.assemblies + m.enabledAssemblies|length, parts: ns.parts + m.partsCount } %}{% endfor %}
+{% set preview = (all|filter(m => m.enabledAssemblies is not empty)|first) %}
+
+<div class="container as-catalog as-cx">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Katalogi części' }] } %}
+
+    <header class="as-cx-head">
+        {% if preview %}
+            <img class="as-cx-head__art" src="{{ asset((preview.enabledAssemblies|first).diagram) }}" alt="" aria-hidden="true">
+        {% endif %}
+        <div class="as-cx-head__inner">
+            <h1 class="as-cx-head__title">Katalogi części</h1>
+            <dl class="as-cx-head__stats">
+                <div><dt>maszyny</dt><dd>{{ '%02d'|format(all|length) }}</dd></div>
+                <div><dt>zespoły</dt><dd>{{ '%02d'|format(ns.assemblies) }}</dd></div>
+                <div><dt>pozycje</dt><dd>{{ '%02d'|format(ns.parts) }}</dd></div>
+            </dl>
+            <div class="as-cx-search">
+                <label for="as-cx-q" class="visually-hidden">Szukaj maszyny albo części</label>
+                {{ ux_icon('tabler:search', { 'aria-hidden': 'true' }) }}
+                <input id="as-cx-q" type="search" placeholder="Model maszyny, nazwa części albo numer OEM" autocomplete="off" data-as-cx-input>
+                <kbd class="d-none d-md-inline">/</kbd>
+            </div>
+        </div>
+    </header>
+
+    {% if all is empty %}
+        <p class="as-cx-line">Katalogi są w przygotowaniu. Skorzystaj z <a href="{{ path('app_shop_product_search') }}">wyszukiwarki części</a>{% if phone %} albo zadzwoń: <a href="tel:{{ phone|replace({' ': ''}) }}">{{ phone }}</a>{% endif %}.</p>
+    {% else %}
+        <div class="as-cx-parts" data-as-cx-parts hidden aria-live="polite">
+            <h2 class="as-cx-label">Części w katalogach</h2>
+            <ul class="as-cx-plist">
+                {% for machine in all %}
+                    {% for assembly in machine.enabledAssemblies %}
+                        {% for position in assembly.positions %}
+                            <li data-name="{{ (position.name ~ ' ' ~ position.oemNumber)|lower }}" data-text="{{ (position.name ~ ' ' ~ position.oemNumber ~ ' ' ~ machine.name ~ ' ' ~ machine.brand ~ ' ' ~ assembly.name)|lower }}" hidden>
+                                <a href="{{ path('app_shop_catalog_assembly', { machineSlug: machine.slug, assemblySlug: assembly.slug }) }}#poz-{{ position.number }}">
+                                    <span class="as-cx-plist__name">{{ position.name }}</span>
+                                    <span class="as-cx-plist__oem">{{ position.oemNumber }}</span>
+                                    <span class="as-cx-plist__where">{{ machine.name }} › {{ assembly.name }} › poz. {{ position.number }}</span>
+                                    <span class="as-cx-plist__shop">{{ position.product ? 'w sklepie' : '' }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+            <p class="as-cx-more" data-as-cx-more hidden></p>
+        </div>
+
+        <nav class="as-cx-brands" aria-label="Marka">
+            <button type="button" class="is-active" data-as-cx-brand="">Wszystkie <span>{{ all|length }}</span></button>
+            {% for brand in brands %}
+                <button type="button" data-as-cx-brand="{{ brand|lower }}">{{ brand }} <span>{{ all|filter(m => m.brand == brand)|length }}</span></button>
+            {% endfor %}
+        </nav>
+
+        {% for group in [{ title: 'Ciągniki', items: tractors }, { title: 'Maszyny rolnicze', items: machines }] %}
+            {% if group.items is not empty %}
+                <section class="as-cx-group" data-as-cx-group>
+                    <h2 class="as-cx-label">{{ group.title }}</h2>
+                    <div class="as-cx-table" role="list">
+                        <div class="as-cx-row as-cx-row--head" aria-hidden="true">
+                            <span></span><span>Model</span><span>Zespoły</span><span>Pozycje</span><span></span>
+                        </div>
+                        {% for machine in group.items %}
+                            {% set assemblies = machine.enabledAssemblies %}
+                            {% set url = path('app_shop_catalog_machine', { machineSlug: machine.slug }) %}
+                            <div class="as-cx-row{{ assemblies is empty ? ' is-soon' }}" role="listitem" data-as-cx-machine data-brand="{{ machine.brand|lower }}" data-text="{{ (machine.name ~ ' ' ~ machine.brand ~ ' ' ~ machine.badge ~ ' ' ~ machine.subtitle)|lower }}">
+                                <span class="as-cx-row__thumb">
+                                    {% if assemblies is not empty %}<img src="{{ asset((assemblies|first).diagram) }}" alt="" loading="lazy" width="1000" height="640">{% else %}<span>{{ machine.badge }}</span>{% endif %}
+                                </span>
+                                <span class="as-cx-row__model">
+                                    <a class="as-cx-row__name stretched-link" href="{{ url }}">{{ machine.name }}</a>
+                                    <span class="as-cx-row__sub">{{ machine.brand }}{% if machine.subtitle %} · {{ machine.subtitle }}{% endif %}</span>
+                                </span>
+                                <span class="as-cx-row__num" data-label="Zespoły">{{ assemblies is empty ? '—' : assemblies|length }}</span>
+                                <span class="as-cx-row__num" data-label="Pozycje">{{ assemblies is empty ? '—' : machine.partsCount }}</span>
+                                <span class="as-cx-row__go">{% if assemblies is empty %}W przygotowaniu{% else %}Otwórz {{ ux_icon('tabler:arrow-right') }}{% endif %}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        {% endfor %}
+
+        <p class="as-cx-line" data-as-cx-empty hidden>Brak katalogu dla „<span data-as-cx-echo></span>”.</p>
+        <p class="as-cx-line">Nie ma tu Twojej maszyny? Podaj model albo numer ze starej części{% if phone %} – <a href="tel:{{ phone|replace({' ': ''}) }}">{{ phone }}</a>{% endif %}, sprawdzimy u dostawców.</p>
+    {% endif %}
+</div>
+{% endblock %}

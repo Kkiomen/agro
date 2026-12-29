@@ -1,0 +1,20 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Czekają na dostawę (powiadomienia)' %}
+{% block page %}
+<div class="card">
+    <div class="card-body border-bottom text-secondary">Klienci zapisali się na powiadomienie o dostępności. Te części warto zamówić w pierwszej kolejności. E-maile wysyła komenda <code>app:stock-alerts:send</code> (uruchamiana z crona) – gdy produkt znów jest dostępny lub jest u dostawcy.</div>
+    {% if rows is empty %}
+        <div class="card-body text-secondary">Nikt nie czeka.</div>
+    {% else %}
+        <table class="table table-vcenter card-table">
+            <thead><tr><th>Produkt</th><th class="text-end">Czeka klientów</th><th>Od</th><th></th></tr></thead>
+            <tbody>{% for r in rows %}<tr>
+                <td>{{ r.product ? r.product.name : '—' }}<div class="text-secondary small">{{ r.product ? r.product.code }}</div></td>
+                <td class="text-end fw-bold">{{ r.waiting }}</td>
+                <td>{{ r.since|date('d.m.Y') }}</td>
+                <td class="text-end">{% if r.product %}<a class="btn btn-sm" href="{{ path('sylius_admin_product_update', { id: r.product.id }) }}">Edytuj produkt</a>{% endif %}</td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<div class="as-joinbox">
+    <h2>{{ 'sylius.account.dont_have_an_account'|trans }}</h2>
+    <ul>
+        <li>{{ ux_icon('tabler:clipboard-list') }} Listy zakupowe dla siebie i klientów</li>
+        <li>{{ ux_icon('tabler:tractor') }} Zapisane maszyny i pasujące do nich części</li>
+        <li>{{ ux_icon('tabler:receipt') }} Historia zamówień i ponowne zakupy</li>
+    </ul>
+    <a class="btn btn-outline-primary" href="{{ path('sylius_shop_register') }}" {{ sylius_test_html_attribute('button', 'register-here-button') }}>Załóż konto</a>
+</div>

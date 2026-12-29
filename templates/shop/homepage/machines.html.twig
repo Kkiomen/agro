@@ -1,0 +1,23 @@
+{# Najpopularniejsze maszyny - prosto do ich czesci. #}
+{% set tree = agrosello_machine_tree() %}
+{% if tree is not empty %}
+<section class="container as-finder-wrap" id="maszyny" aria-labelledby="as-finder-title">
+    <div class="as-finder">
+        <div class="as-finder__head">
+            <h2 id="as-finder-title" class="as-finder__title">Części do popularnych ciągników</h2>
+            <a href="{{ path('app_shop_finder') }}">Wszystkie maszyny {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}</a>
+        </div>
+        <div class="as-tcards">
+            {% for brand, models in tree %}{% for variants in models %}{% for v in variants %}
+                {% if v.slug in ['ursus-c-330', 'ursus-c-360', 'ursus-c-360-3p', 'mtz-80-82', 'zetor-7211', 'massey-ferguson-255'] %}
+                    <a class="as-tcard" href="{{ path('app_shop_finder_machine', { slug: v.slug }) }}">
+                        {{ include('shop/finder/_picture.html.twig', { variant: v }) }}
+                        <strong>{{ v.fullName }}</strong>
+                        <small>{{ v.engine.fullName }}, {{ v.engine.cylindersLabel }}</small>
+                    </a>
+                {% endif %}
+            {% endfor %}{% endfor %}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}

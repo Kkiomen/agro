@@ -1,0 +1,15 @@
+{# Karta wybranej czesci obok rysunku. #}
+<article class="as-pcard">
+    <header class="as-pcard__head">
+        <span class="as-part__num{{ position.product ? ' is-shop' }}">{{ position.number }}</span>
+        <h2 class="as-pcard__name">{% if position.product %}<a href="{{ path('sylius_shop_product_show', { slug: position.product.slug, _locale: position.product.translation.locale }) }}">{{ position.name }}</a>{% else %}{{ position.name }}{% endif %}</h2>
+    </header>
+    <dl class="as-pcard__data">
+        {% if position.oemNumber %}<div><dt>Nr rysunku lub normy</dt><dd class="as-mono">{{ position.oemNumber }}</dd></div>{% endif %}
+        {% if position.additionalNumbers %}<div><dt>Dodatkowe numery</dt><dd class="as-mono">{{ position.additionalNumbers }}</dd></div>{% endif %}
+        {% if position.standard %}<div><dt>Norma</dt><dd class="as-mono">{{ position.standard }}</dd></div>{% endif %}
+        <div><dt>Ilość w zespole</dt><dd>{{ position.quantity }} szt.</dd></div>
+        {% if position.note %}<div><dt>Uwagi</dt><dd>{{ position.note }}</dd></div>{% endif %}
+    </dl>
+    {% include 'shop/catalog/_buy.html.twig' with { product: position.product, uid: 'k' ~ uid, quantity: position.quantity, fragment: 'poz-' ~ position.number, ask_url } %}
+</article>

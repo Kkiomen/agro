@@ -1,0 +1,19 @@
+{% if app.user %}
+    <div class="modal fade" id="zapisz-koszyk" tabindex="-1" aria-labelledby="zapisz-koszyk-tytul" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content as-listmodal" method="post" action="{{ path('app_shop_account_list_from_cart') }}">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5 fw-bold" id="zapisz-koszyk-tytul">Zapisz koszyk jako listę zakupową</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('agrosello_lists') }}">
+                    {% include 'shop/lists/_fields.html.twig' with { uid: 'nowa-koszyk' } only %}
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary as-btn-pill" type="submit">Zapisz listę</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endif %}

@@ -1,0 +1,26 @@
+{# Pasek z cena i przyciskiem (telefon i komputer), gdy glownego przycisku nie widac na ekranie (features.js: initPdpBar). #}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set product = hookable_metadata.context.product %}
+{% set variant = product|sylius_resolve_variant %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+{% if variant %}
+    {% set ctx = { channel: sylius.channel } %}
+    {% set a = agrosello_availability(variant) %}
+    <div class="as-pdpbar" data-as-pdpbar aria-hidden="true">
+        <div class="as-pdpbar__inner container">
+            <span class="as-pdpbar__name">{{ product.name }}</span>
+            <div class="as-pdpbar__info">
+                <span class="as-pdpbar__price{{ variant|sylius_has_discount(ctx) ? ' is-promo' }}">{{ money.convertAndFormat(variant|sylius_calculate_price(ctx)) }}</span>
+                {% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}
+            </div>
+            {% if phone %}
+                <a class="as-pdpbar__call" href="tel:{{ phone|replace({' ': ''}) }}" tabindex="-1" aria-label="Zadzwoń: {{ phone }}">{{ ux_icon('tabler:phone') }}</a>
+            {% endif %}
+            {% if a.orderable %}
+                <button type="button" class="btn btn-primary" data-as-pdpbar-buy tabindex="-1">{{ ux_icon('tabler:shopping-cart-plus') }} Do koszyka</button>
+            {% else %}
+                <a class="btn btn-outline-secondary" href="#powiadom" tabindex="-1">{{ ux_icon('tabler:bell') }} Powiadom mnie</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

@@ -1,0 +1,57 @@
+{# Okienko "Dodaj do listy" - jedno na strone, otwierane z kafelka i ze strony towaru. Dodaje w tle (client_lists.js). #}
+{% set lists = app.user ? agrosello_customer_lists() : [] %}
+<div class="modal fade" id="as-lista-okno" tabindex="-1" aria-labelledby="as-lista-okno-tytul" aria-hidden="true" data-as-listmodal>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content as-listmodal">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title fs-5 fw-bold" id="as-lista-okno-tytul">Dodaj do listy zakupowej</h2>
+                    <p class="as-listmodal__product" data-product-name></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zamknij"></button>
+            </div>
+            <div class="modal-body">
+                {% if app.user %}
+                    <div class="as-listmodal__pick" data-pick>
+                        <p class="as-listmodal__error" role="alert" data-error hidden></p>
+                        <div class="as-listmodal__qty">
+                            <label for="as-lista-ilosc">Ilość</label>
+                            <input class="form-control" id="as-lista-ilosc" type="number" min="1" max="9999" value="1" inputmode="numeric" data-quantity>
+                        </div>
+                        <form method="post" action="{{ path('app_shop_account_list_add_product') }}" data-as-addlist data-existing{{ lists ? '' : ' hidden' }}>
+                            <input type="hidden" name="_token" value="{{ csrf_token('agrosello_lists') }}">
+                            <p class="as-addlist__title">Wybierz listę zakupową</p>
+                            <input class="form-control" type="search" placeholder="Szukaj klienta, auta lub nazwy" aria-label="Szukaj listy" autocomplete="off" data-search{{ lists|length > 6 ? '' : ' hidden' }}>
+                            <ul class="as-addlist__lists" data-lists>
+                                {% for list in lists %}{% include 'shop/lists/_choice.html.twig' with { list } only %}{% endfor %}
+                            </ul>
+                            <p class="as-listmodal__none" data-none hidden>Nie ma takiej listy. Załóż nową poniżej.</p>
+                        </form>
+                        <details class="as-listmodal__new" data-new{{ lists ? '' : ' open' }}>
+                            <summary>{{ ux_icon('tabler:plus') }} Nowa lista zakupowa</summary>
+                            <form method="post" action="{{ path('app_shop_account_list_add_product') }}" data-as-addlist>
+                                <input type="hidden" name="_token" value="{{ csrf_token('agrosello_lists') }}">
+                                {% include 'shop/lists/_fields.html.twig' with { uid: 'nowa-okno' } only %}
+                                <button class="btn btn-primary as-btn-pill w-100" type="submit">Utwórz i dodaj część</button>
+                            </form>
+                        </details>
+                        <template data-choice>{% include 'shop/lists/_choice.html.twig' only %}</template>
+                    </div>
+                    <div class="as-listmodal__done" data-done tabindex="-1" hidden>
+                        {{ ux_icon('tabler:circle-check') }}
+                        <p role="status" data-message></p>
+                        <button type="button" class="btn btn-primary as-btn-pill w-100" data-bs-dismiss="modal">Oglądaj dalej</button>
+                        <a class="btn btn-outline-primary as-btn-pill w-100" href="{{ path('app_shop_account_lists') }}" data-show-list>Zobacz listę</a>
+                    </div>
+                {% else %}
+                    <p>Zaloguj się, żeby zapisywać części na osobnych listach zakupowych dla klientów i ich aut. Po zalogowaniu wrócisz do tej części.</p>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-primary as-btn-pill" href="{{ path('app_shop_account_list_pick') }}" data-login="{{ path('app_shop_account_list_pick') }}">Zaloguj się</a>
+                        <a class="btn btn-outline-primary as-btn-pill" href="{{ path('sylius_shop_register') }}">Załóż konto</a>
+                        <a class="btn btn-link" href="{{ path('app_shop_lists') }}">Jak działają listy zakupowe?</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

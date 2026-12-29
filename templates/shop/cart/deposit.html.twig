@@ -1,0 +1,9 @@
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set cart = hookable_metadata.context.cart %}
+{% set deposit = cart.getAdjustmentsTotal('agrosello_core_deposit') %}
+{% if deposit > 0 %}
+    <div class="hstack gap-2 mb-2 as-deposit-row">
+        <div>Kaucja zwrotna {{ ux_icon('tabler:recycle', { class: 'icon' }) }}<small class="d-block text-body-secondary">oddamy po odesłaniu zużytej części</small></div>
+        <div class="ms-auto text-end">{{ money.convertAndFormat(deposit) }}</div>
+    </div>
+{% endif %}

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="Arial, sans-serif">
+  <title>Pompa wodna – rysunek rozstrzelony (schemat poglądowy)</title>
+  <defs>
+    <style>
+      .p{fill:#f4f6f3;stroke:#2b302d;stroke-width:2.5;stroke-linejoin:round}
+      .d{fill:none;stroke:#2b302d;stroke-width:1.5}
+      .h{fill:#dfe4dc;stroke:#2b302d;stroke-width:2}
+      .ax{stroke:#9aa39d;stroke-width:1.2;stroke-dasharray:14 6 3 6;fill:none}
+      .l{stroke:#5c665f;stroke-width:1.2;fill:none}
+      .e{fill:#5c665f}
+    </style>
+  </defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <path class="ax" d="M30 300H980M120 560H640"/>
+  <!-- 1 kolo pasowe -->
+  <rect class="p" x="60" y="150" width="60" height="300" rx="10"/>
+  <path class="d" d="M60 180h60M60 210h60M60 390h60M60 420h60"/>
+  <path class="d" d="M60 165l-8 8v254l8 8M120 165l8 8v254l-8 8"/>
+  <rect class="h" x="120" y="270" width="24" height="60" rx="4"/>
+  <!-- 2 nakretka -->
+  <polygon class="p" points="175,274 197,287 197,313 175,326 153,313 153,287"/>
+  <circle class="d" cx="175" cy="300" r="10"/>
+  <!-- 3 podkladka -->
+  <ellipse class="p" cx="220" cy="300" rx="9" ry="32"/>
+  <ellipse class="d" cx="220" cy="300" rx="4" ry="13"/>
+  <!-- 4 lozysko -->
+  <ellipse class="p" cx="290" cy="300" rx="30" ry="80"/>
+  <ellipse class="h" cx="290" cy="300" rx="20" ry="56"/>
+  <ellipse class="p" cx="290" cy="300" rx="13" ry="36"/>
+  <!-- 5 tuleja dystansowa -->
+  <rect class="p" x="340" y="278" width="44" height="44" rx="4"/>
+  <path class="d" d="M346 278v44M378 278v44"/>
+  <!-- 6 lozysko -->
+  <ellipse class="p" cx="440" cy="300" rx="30" ry="80"/>
+  <ellipse class="h" cx="440" cy="300" rx="20" ry="56"/>
+  <ellipse class="p" cx="440" cy="300" rx="13" ry="36"/>
+  <!-- 7 korpus -->
+  <path class="p" d="M520 215h120v170H520q-14 0-14-14V229q0-14 14-14z"/>
+  <rect class="p" x="560" y="120" width="40" height="95" rx="4"/>
+  <path class="d" d="M560 140h40M560 150h40"/>
+  <rect class="p" x="640" y="145" width="30" height="310" rx="6"/>
+  <circle class="d" cx="655" cy="170" r="7"/><circle class="d" cx="655" cy="430" r="7"/><circle class="d" cx="655" cy="300" r="7"/>
+  <path class="d" d="M520 255h120M520 345h120"/>
+  <!-- 8 uszczelniacz -->
+  <ellipse class="p" cx="740" cy="300" rx="14" ry="58"/>
+  <ellipse class="h" cx="740" cy="300" rx="8" ry="34"/>
+  <!-- 9 wirnik -->
+  <ellipse class="p" cx="810" cy="300" rx="24" ry="95"/>
+  <path class="d" d="M810 205q22 40 0 95q-22 55 0 95M796 225l28 150M824 225l-28 150"/>
+  <ellipse class="h" cx="810" cy="300" rx="8" ry="20"/>
+  <!-- 10 uszczelka -->
+  <ellipse cx="880" cy="300" rx="7" ry="150" fill="#fff6d6" stroke="#2b302d" stroke-width="2"/>
+  <circle class="d" cx="880" cy="170" r="5"/><circle class="d" cx="880" cy="430" r="5"/><circle class="d" cx="880" cy="300" r="5"/>
+  <!-- 11 srub -->
+  <g><rect class="h" x="920" y="158" width="16" height="24" rx="2"/><rect class="p" x="936" y="163" width="44" height="14" rx="2"/><path class="d" d="M944 163v14M952 163v14M960 163v14M968 163v14"/></g>
+  <!-- 12 walek -->
+  <rect class="p" x="150" y="547" width="450" height="26" rx="6"/>
+  <rect class="h" x="180" y="552" width="50" height="8" rx="3"/>
+  <path class="d" d="M260 547v26M520 547v26"/>
+  <!-- odnosniki -->
+  <g class="l">
+    <path d="M90 150V70"/><path d="M175 326v174"/><path d="M220 268V70"/><path d="M290 380v120"/><path d="M362 278V70"/>
+    <path d="M440 380v120"/><path d="M580 120V70"/><path d="M740 358v142"/><path d="M810 205V70"/><path d="M880 450v70"/>
+    <path d="M958 163V70"/><path d="M600 560h80"/><path d="M590 385v85"/>
+  </g>
+  <g class="e">
+    <circle cx="90" cy="150" r="3"/><circle cx="175" cy="326" r="3"/><circle cx="220" cy="268" r="3"/><circle cx="290" cy="380" r="3"/><circle cx="362" cy="278" r="3"/>
+    <circle cx="440" cy="380" r="3"/><circle cx="580" cy="120" r="3"/><circle cx="740" cy="358" r="3"/><circle cx="810" cy="205" r="3"/><circle cx="880" cy="450" r="3"/>
+    <circle cx="958" cy="163" r="3"/><circle cx="600" cy="560" r="3"/><circle cx="590" cy="385" r="3"/>
+  </g>
+  <text x="980" y="628" font-size="12" fill="#9aa39d" text-anchor="end">Schemat poglądowy – AgroSello</text>
+</svg>

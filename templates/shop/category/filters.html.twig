@@ -1,0 +1,65 @@
+{# Filtry kategorii: na komputerze w lewej kolumnie, na telefonie wysuwany panel. Bez JS dziala przycisk "Pokaz". #}
+{% set f = agrosello_category_filters() %}
+{% if f and (f.groups or f.promo or f.price.from is not null or f.count) %}
+    {% set query = app.request.query.all %}
+    <div class="as-filters offcanvas-lg offcanvas-start" id="filtry" tabindex="-1" aria-labelledby="filtry-tytul">
+        <form class="as-filters__form" method="get" action="{{ path(app.request.attributes.get('_route'), app.request.attributes.all('_route_params')) }}" data-as-filters>
+            {% if query.criteria.search.value|default('') %}<input type="hidden" name="criteria[search][value]" value="{{ query.criteria.search.value }}">{% endif %}
+            {% for field, direction in query.sorting|default([]) %}<input type="hidden" name="sorting[{{ field }}]" value="{{ direction }}">{% endfor %}
+            {% if query.limit is defined %}<input type="hidden" name="limit" value="{{ query.limit }}">{% endif %}
+
+            <div class="as-filters__head">
+                <h2 class="as-side__title" id="filtry-tytul">Filtry</h2>
+                {% if f.count %}<a class="as-filters__clear" href="{{ path(app.request.attributes.get('_route'), app.request.attributes.all('_route_params')|merge(f.clear)) }}" data-as-filters-link>Wyczyść ({{ f.count }})</a>{% endif %}
+                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#filtry" aria-label="Zamknij filtry"></button>
+            </div>
+
+            <div class="as-filters__body">
+                {% for group in f.groups %}
+                    {% set visible = 6 %}
+                    <fieldset class="as-filters__group">
+                        <legend>{{ group.title }}</legend>
+                        {% for option in group.options %}
+                            {% if loop.index0 == visible and group.options|length > visible + 1 %}
+                                <details class="as-filters__more" id="filtry-wiecej-{{ group.name }}"{{ group.options|slice(visible)|filter(o => o.selected)|length ? ' open' }}>
+                                    <summary><span class="is-closed">Pokaż więcej ({{ group.options|length - visible }})</span><span class="is-open">Pokaż mniej</span></summary>
+                            {% endif %}
+                            <label class="as-filters__option{{ option.count == 0 and not option.selected ? ' is-empty' }}">
+                                <input class="form-check-input" type="checkbox" id="filtr-{{ group.name }}-{{ loop.index }}" name="criteria[facets][{{ group.name }}][]" value="{{ option.value }}"{{ option.selected ? ' checked' }}{{ option.count == 0 and not option.selected ? ' disabled' }}>
+                                <span class="as-filters__label">{{ option.label }}</span>
+                                <span class="as-filters__count">{{ option.count }}<span class="visually-hidden"> produktów</span></span>
+                            </label>
+                            {% if loop.last and group.options|length > visible + 1 %}</details>{% endif %}
+                        {% endfor %}
+                    </fieldset>
+                {% endfor %}
+
+                {% if f.price.from is not null or f.price.min or f.price.max %}
+                    <fieldset class="as-filters__group">
+                        <legend>Cena (zł)</legend>
+                        <div class="as-filters__price">
+                            <input class="form-control" type="text" inputmode="decimal" id="filtr-cena-od" name="criteria[facets][price_min]" value="{{ f.price.min }}" placeholder="od{{ f.price.from is not null ? ' ' ~ f.price.from }}" aria-label="Cena od">
+                            <span aria-hidden="true">–</span>
+                            <input class="form-control" type="text" inputmode="decimal" id="filtr-cena-do" name="criteria[facets][price_max]" value="{{ f.price.max }}" placeholder="do{{ f.price.to is not null ? ' ' ~ f.price.to }}" aria-label="Cena do">
+                        </div>
+                    </fieldset>
+                {% endif %}
+
+                {% if f.promo %}
+                    <fieldset class="as-filters__group">
+                        <legend class="visually-hidden">Promocje</legend>
+                        <label class="as-filters__option{{ f.promo.count == 0 and not f.promo.selected ? ' is-empty' }}">
+                            <input class="form-check-input" type="checkbox" id="filtr-promo" name="criteria[facets][promo]" value="1"{{ f.promo.selected ? ' checked' }}{{ f.promo.count == 0 and not f.promo.selected ? ' disabled' }}>
+                            <span class="as-filters__label">Tylko w promocji</span>
+                            <span class="as-filters__count">{{ f.promo.count }}<span class="visually-hidden"> produktów</span></span>
+                        </label>
+                    </fieldset>
+                {% endif %}
+            </div>
+
+            <div class="as-filters__foot">
+                <button class="btn btn-primary" type="submit">Pokaż wyniki ({{ f.total }})</button>
+            </div>
+        </form>
+    </div>
+{% endif %}

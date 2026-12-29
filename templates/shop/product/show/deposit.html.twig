@@ -1,0 +1,9 @@
+{% set variant = hookable_metadata.context.variant|default(null) %}
+{% set product = variant ? variant.product : null %}
+{% if product and product.coreDeposit %}
+    {% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+    <p class="as-deposit as-deposit--inline">
+        {{ ux_icon('tabler:recycle', { class: 'icon' }) }}
+        <span><strong>+ kaucja zwrotna {{ money.convertAndFormat(product.coreDeposit) }}</strong> – oddamy ją po odesłaniu zużytej części (30 dni).</span>
+    </p>
+{% endif %}

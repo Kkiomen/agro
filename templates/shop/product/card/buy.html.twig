@@ -1,0 +1,21 @@
+{% set product = hookable_metadata.context.product %}
+{% set variant = hookable_metadata.context.variant|default(product|sylius_resolve_variant) %}
+{% set status = agrosello_stock_status(variant) %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+
+<div class="as-card__foot">
+    {% include 'shop/product/stock_badge.html.twig' with { status } %}
+    {% if variant is not null and status != 'out_of_stock' and product.variants|length == 1 %}
+        <form method="post" action="{{ path('app_shop_quick_add_to_cart') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('agrosello_quick_add_to_cart') }}">
+            <input type="hidden" name="variant" value="{{ variant.code }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="as-card__cart" aria-label="Dodaj do koszyka: {{ product.name }}" title="Dodaj do koszyka">{{ ux_icon('tabler:shopping-cart-plus') }} Do koszyka</button>
+        </form>
+    {% elseif product.variants|length > 1 %}
+        <a class="as-card__cart" href="{{ path('sylius_shop_product_show', { slug: product.slug, _locale: product.translation.locale }) }}" aria-label="Wybierz wariant: {{ product.name }}" title="Wybierz wariant">{{ ux_icon('tabler:arrow-right') }} Wybierz wariant</a>
+    {% else %}
+        <a class="as-card__cart as-card__cart--ghost" href="{{ phone ? 'tel:' ~ phone|replace({' ': ''}) : path('sylius_shop_contact_request') }}" aria-label="Zapytaj o termin: {{ product.name }}" title="Zapytaj o termin dostawy">{{ ux_icon('tabler:phone') }} Zapytaj o termin</a>
+    {% endif %}
+    {% include 'shop/lists/_open_button.html.twig' with { product, class: 'as-card__list', label: 'Dodaj do listy zakupowej', icon_only: true } only %}
+</div>

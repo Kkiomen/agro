@@ -1,0 +1,55 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% block title %}{{ kit.name }} – zestaw serwisowy | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set total = agrosello_kit_total(kit) %}
+{% set channel_context = { channel: sylius.channel } %}
+<div class="container as-section as-kitpage">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Zestawy serwisowe', url: path('app_shop_kits') }, { label: kit.name }] } %}
+    <div class="row g-4 g-xl-5">
+        <div class="col-lg-8">
+            <p class="as-kit__machine mb-1">{{ kit.machine ? kit.machine.fullName : 'Zestaw uniwersalny' }}{% if kit.interval %} · {{ kit.interval }}{% endif %}</p>
+            <h1 class="as-section__title">{{ kit.name }}</h1>
+            {% if kit.description %}<p class="text-body-secondary">{{ kit.description|nl2br }}</p>{% endif %}
+            <ul class="as-kitpage__items" role="list">
+                {% for item in kit.items %}
+                    {% set product = item.product %}
+                    {% set variant = product|sylius_resolve_variant %}
+                    {% set a = agrosello_availability(variant) %}
+                    <li class="as-kitpage__item">
+                        <span class="as-kitpage__qty">{{ item.quantity }}×</span>
+                        <span class="as-kitpage__name">
+                            <a href="{{ path('sylius_shop_product_show', { slug: product.slug }) }}">{{ product.name }}</a>
+                            <small>{{ agrosello_attribute(product, 'nr_katalogowy') ?? product.code }}</small>
+                        </span>
+                        {% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}
+                        <span class="as-kitpage__price">{{ variant ? money.convertAndFormat((variant|sylius_calculate_price(channel_context)) * item.quantity) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-lg-4">
+            <form class="as-kitpage__buy" method="post" action="{{ path('app_shop_kit_add', { slug: kit.slug }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                <dl class="as-kitpage__sum">
+                    <div><dt>Części osobno</dt><dd>{{ money.convertAndFormat(total.regular) }}</dd></div>
+                    {% if kit.discountPercent > 0 %}
+                        <div class="as-kitpage__save"><dt>Rabat za komplet (−{{ kit.discountPercent|number_format(kit.discountPercent == kit.discountPercent|round ? 0 : 1, ',') }}%)</dt><dd>−{{ money.convertAndFormat(total.regular - total.final) }}</dd></div>
+                    {% endif %}
+                    <div class="as-kitpage__total"><dt>Za zestaw</dt><dd>{{ money.convertAndFormat(total.final) }}</dd></div>
+                </dl>
+                <label class="form-label" for="kit-sets">Liczba zestawów</label>
+                <div class="as-qty mb-3" data-as-qty>
+                    <button type="button" class="as-qty__btn" data-as-qty-step="-1" aria-label="Mniej">−</button>
+                    <input class="as-qty__input" id="kit-sets" type="number" name="sets" value="1" min="1" max="50" inputmode="numeric">
+                    <button type="button" class="as-qty__btn" data-as-qty-step="1" aria-label="Więcej">+</button>
+                </div>
+                <button class="btn btn-cta btn-lg w-100" type="submit" {{ total.missing ? 'disabled' }}>{{ ux_icon('tabler:shopping-cart-plus') }} Dodaj cały zestaw</button>
+                {% if total.missing %}<p class="form-text text-danger mt-2">Część pozycji jest chwilowo niedostępna – zadzwoń, skompletujemy zestaw.</p>{% else %}<p class="form-text mt-2">Rabat naliczymy w koszyku, gdy będą w nim wszystkie części zestawu.</p>{% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Zapytanie #' ~ inquiry.id ~ ' – ' ~ inquiry.machine %}
+{% set breadcrumbs = [{ label: 'Zapytania o części', url: path('app_admin_inquiries') }] %}
+{% block page %}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Klient</dt><dd class="col-sm-9">{{ inquiry.name }}{% if inquiry.customer %} – <a href="{{ path('sylius_admin_customer_show', { id: inquiry.customer.id }) }}">konto klienta</a>{% endif %}</dd>
+                <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9"><a href="tel:{{ inquiry.phone|replace({' ': ''}) }}">{{ inquiry.phone }}</a></dd>
+                <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">{% if inquiry.email %}<a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a>{% else %}–{% endif %}</dd>
+                <dt class="col-sm-3">Maszyna</dt><dd class="col-sm-9">{{ inquiry.machine }}</dd>
+                <dt class="col-sm-3">Data</dt><dd class="col-sm-9">{{ inquiry.createdAt|date('d.m.Y H:i') }}</dd>
+                <dt class="col-sm-3">Wiadomość</dt><dd class="col-sm-9">{{ inquiry.message|nl2br }}</dd>
+            </dl>
+        </div></div>
+        {% if inquiry.photos is not empty %}
+            <div class="row g-2">
+                {% for photo in inquiry.photos %}
+                    <div class="col-md-6"><a href="{{ path('app_admin_inquiry_photo', { id: inquiry.id, index: loop.index0 }) }}" target="_blank" rel="noopener"><img class="img-fluid rounded border" src="{{ path('app_admin_inquiry_photo', { id: inquiry.id, index: loop.index0 }) }}" alt="Zdjęcie {{ loop.index }} z zapytania" loading="lazy"></a></div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-lg-4">
+        <form class="card" method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+            <div class="card-body">
+                <label class="form-label" for="st">Status</label>
+                <select class="form-select mb-3" id="st" name="status">{% for k, l in statuses %}<option value="{{ k }}" {{ k == inquiry.status ? 'selected' }}>{{ l }}</option>{% endfor %}</select>
+                <label class="form-label" for="note">Notatka wewnętrzna</label>
+                <textarea class="form-control" id="note" name="staff_note" rows="6" placeholder="np. Pasuje 240-1307010-A, oddzwonione 20.12, wysłana oferta">{{ inquiry.staffNote }}</textarea>
+            </div>
+            <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Zapisz</button></div>
+        </form>
+        <a class="btn w-100 mt-2" href="{{ path('sylius_admin_product_index') }}" target="_blank">Szukaj produktu w katalogu</a>
+    </div>
+</div>
+{% endblock %}

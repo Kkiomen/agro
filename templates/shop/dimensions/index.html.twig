@@ -1,0 +1,63 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Szukaj części po wymiarach | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set labels = { d: 'd – średnica wewnętrzna', D: 'D – średnica zewnętrzna', B: 'B – szerokość / grubość', L: 'L – długość' } %}
+{% import _self as h %}
+<div class="container as-section as-dims">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Szukaj po wymiarach' }] } %}
+    <h1 class="as-section__title mb-1">Szukaj po wymiarach</h1>
+    <p class="text-body-secondary">Masz w ręku zużytą część bez numeru? Zmierz ją suwmiarką i wpisz wymiary w milimetrach – pokażemy pasujące łożyska, simmeringi, oringi, paski i węże.</p>
+
+    <form class="as-dims__form" method="get" data-as-dims>
+        <fieldset class="as-dims__types">
+            <legend class="visually-hidden">Rodzaj części</legend>
+            {% for key, t in types %}
+                <label class="as-dims__type">
+                    <input type="radio" name="typ" value="{{ key }}" {{ key == type ? 'checked' }} data-dims="{{ t[2]|join(',') }}">
+                    <span>{{ t[0] }}</span>
+                </label>
+            {% endfor %}
+        </fieldset>
+        <div class="as-dims__fields">
+            {% for key, label in labels %}
+                <div class="as-dims__field" data-dim="{{ key }}">
+                    <label class="form-label" for="w{{ key }}">{{ label }}</label>
+                    <div class="input-group">
+                        <input class="form-control" id="w{{ key }}" name="w{{ key }}" inputmode="decimal" value="{{ h.mm(values[key]) }}" placeholder="{{ { d: '30', D: '62', B: '16', L: '1600' }[key] }}" autocomplete="off">
+                        <span class="input-group-text">mm</span>
+                    </div>
+                </div>
+            {% endfor %}
+            <div class="as-dims__field">
+                <label class="form-label" for="tol">Tolerancja</label>
+                <select class="form-select" id="tol" name="tol">
+                    {% for t in [0, 0.5, 1, 2] %}<option value="{{ t }}" {{ t == tolerance ? 'selected' }}>{{ t ? '± ' ~ t|number_format(1, ',') ~ ' mm' : 'dokładnie' }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-cta" type="submit">{{ ux_icon('tabler:search') }} Pokaż pasujące części</button>
+        <p class="form-text mt-2">Wystarczy jeden wymiar, ale im więcej podasz, tym trafniejszy wynik. Zużyte części mierz w miejscu najmniej wytartym.</p>
+    </form>
+
+    {% if searched %}
+        <h2 class="as-dims__count">{{ results|length ? 'Pasujące części: ' ~ results|length : 'Brak części o takich wymiarach' }}</h2>
+        {% if results is empty %}
+            <div class="as-empty">
+                {{ ux_icon('tabler:ruler-measure', { class: 'as-empty__icon' }) }}
+                <p>Spróbuj zwiększyć tolerancję albo wyślij nam zdjęcie części z wymiarami – dobierzemy odpowiednik.</p>
+                <a class="btn btn-cta" href="{{ path('app_shop_part_inquiry', { czesc: 'Szukam części o wymiarach: ' ~ (values|filter(v => v)|map((v, k) => k ~ '=' ~ v)|join(', ')) }) }}">{{ ux_icon('tabler:camera') }} Dobierz część po zdjęciu</a>
+            </div>
+        {% else %}
+            <div class="products-grid">
+                {% for product in results %}
+                    {{ component('sylius_shop:product:card', { product: product, template: '@SyliusShop/product/common/card.html.twig' }) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% macro mm(v) %}{{ v ? (v == v|round ? v|number_format(0, ',', '') : v|number_format(1, ',', '')) : '' }}{% endmacro %}

@@ -1,0 +1,40 @@
+{% import 'shop/macros.html.twig' as as %}
+{% set parent = taxon.parent is not empty and not taxon.parent.isRoot() and taxon.parent.enabled ? taxon.parent : null %}
+{% set items = taxon.enabledChildren|length > 0 ? taxon.enabledChildren : (parent ? parent.enabledChildren : []) %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+
+<aside class="as-side as-side--category" {{ sylius_test_html_attribute('vertical-menu') }}>
+    {% include 'shop/category/filters.html.twig' %}
+
+    {% if items|length > 0 %}
+        <nav class="as-side__card" aria-label="Kategorie">
+            {% if parent %}
+                <a class="as-side__back" href="{{ as.taxon_url(parent) }}" {{ sylius_test_html_attribute('vertical-menu-go-level-up') }}>
+                    {{ ux_icon('tabler:arrow-left', { class: 'icon' }) }} {{ parent.name }}
+                </a>
+            {% endif %}
+            <h2 class="as-side__title">{{ taxon.enabledChildren|length > 0 ? taxon.name : 'Kategorie' }}</h2>
+            <ul class="as-side__list">
+                {% for item in items %}
+                    {% set active = item.id == taxon.id %}
+                    <li>
+                        <a href="{{ as.taxon_url(item) }}" class="as-side__link{{ active ? ' is-active' }}" {% if active %}aria-current="page"{% endif %} {{ sylius_test_html_attribute('vertical-menu-item') }}>
+                            {{ item.name }} {{ ux_icon('tabler:chevron-right', { class: 'icon' }) }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    <div class="as-side__help">
+        <span class="as-side__help-icon" aria-hidden="true">{{ ux_icon('tabler:headset') }}</span>
+        <p class="as-side__help-title">Nie możesz znaleźć części?</p>
+        <p class="as-side__help-text">Podaj model maszyny albo numer części, a sprawdzimy dostępność.</p>
+        {% if phone %}
+            <a class="btn btn-primary as-btn-pill w-100 justify-content-center" href="tel:{{ phone|replace({' ': ''}) }}">{{ ux_icon('tabler:phone-call') }} {{ phone }}</a>
+        {% else %}
+            <a class="btn btn-primary as-btn-pill w-100 justify-content-center" href="{{ path('sylius_shop_contact_request') }}">Napisz do nas</a>
+        {% endif %}
+    </div>
+</aside>

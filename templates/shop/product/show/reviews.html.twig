@@ -1,0 +1,16 @@
+{% import '@SyliusShop/shared/macro/rating.html.twig' as rating %}
+{% set product = hookable_metadata.context.product %}
+{% set count = product.acceptedReviews|length %}
+<section class="as-psec" id="opinie" aria-labelledby="opinie-t">
+    <div class="as-psec__head">
+        <h2 class="as-psec__title" id="opinie-t">Opinie {% if count > 0 %}<span class="as-psec__count">{{ count }}</span>{% endif %}</h2>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ path('sylius_shop_product_review_create', { slug: product.slug, _locale: product.translation.locale }) }}">{{ ux_icon('tabler:pencil') }} Napisz opinię</a>
+    </div>
+    {% if count > 0 %}
+        <p class="as-reviews__avg">{{ rating.show(product.averageRating|round) }} <strong>{{ product.averageRating|number_format(1, ',') }}</strong> / 5</p>
+        <div {{ sylius_test_html_attribute('product-reviews') }}>{% hook 'reviews' %}</div>
+        <a class="as-psec__more" href="{{ path('sylius_shop_product_review_index', { slug: product.slug, _locale: product.translation.locale }) }}">Wszystkie opinie →</a>
+    {% else %}
+        <p class="as-psec__empty">Ta część nie ma jeszcze opinii. Kupiłeś ją? Napisz, jak się sprawdza – pomożesz innym mechanikom i rolnikom.</p>
+    {% endif %}
+</section>

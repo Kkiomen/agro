@@ -1,0 +1,8 @@
+{% set field = hookable_metadata.context.form.cartItem.quantity %}
+<div class="as-qty" data-as-qty>
+    <label for="{{ field.vars.id }}" class="visually-hidden">Ilość</label>
+    <button type="button" class="as-qty__btn" data-as-qty-step="-1" aria-label="Zmniejsz ilość">{{ ux_icon('tabler:minus') }}</button>
+    {{ form_widget(field, sylius_test_form_attribute('quantity')|sylius_merge_recursive({'attr': {'class': 'as-qty__input', 'inputmode': 'numeric'}})) }}
+    <button type="button" class="as-qty__btn" data-as-qty-step="1" aria-label="Zwiększ ilość">{{ ux_icon('tabler:plus') }}</button>
+</div>
+{{ form_errors(field) }}

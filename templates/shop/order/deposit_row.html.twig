@@ -1,0 +1,9 @@
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set order = hookable_metadata.context.order %}
+{% set deposit = order.getAdjustmentsTotal('agrosello_core_deposit') %}
+{% if deposit > 0 %}
+    <tr>
+        <td class="text-end w-75">Kaucja zwrotna:<div><small class="text-body-tertiary">zwrot po odesłaniu zużytej części</small></div></td>
+        <td class="text-end">{{ money.convertAndFormat(deposit) }}</td>
+    </tr>
+{% endif %}

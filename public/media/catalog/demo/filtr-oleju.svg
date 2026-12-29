@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="Arial, sans-serif">
+  <title>Układ smarowania – filtr oleju (schemat poglądowy)</title>
+  <defs>
+    <style>
+      .p{fill:#f4f6f3;stroke:#2b302d;stroke-width:2.5;stroke-linejoin:round}
+      .d{fill:none;stroke:#2b302d;stroke-width:1.5}
+      .h{fill:#dfe4dc;stroke:#2b302d;stroke-width:2}
+      .ax{stroke:#9aa39d;stroke-width:1.2;stroke-dasharray:14 6 3 6;fill:none}
+      .l{stroke:#5c665f;stroke-width:1.2;fill:none}
+      .e{fill:#5c665f}
+    </style>
+  </defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <path class="ax" d="M330 40V610"/>
+  <!-- 1 glowica filtra -->
+  <path class="p" d="M220 70h220v44H420l-10 14H250l-10-14H220z"/>
+  <circle class="d" cx="245" cy="92" r="8"/><circle class="d" cx="415" cy="92" r="8"/>
+  <!-- 2 krociec -->
+  <rect class="p" x="314" y="148" width="32" height="44" rx="3"/>
+  <path class="d" d="M314 158h32M314 168h32M314 178h32"/>
+  <!-- 3 uszczelka -->
+  <ellipse cx="330" cy="222" rx="70" ry="12" fill="#fff6d6" stroke="#2b302d" stroke-width="2.5"/>
+  <!-- 4 filtr -->
+  <path class="p" d="M250 250h160q10 0 10 10v230q0 34-34 34H274q-34 0-34-34V260q0-10 10-10z"/>
+  <path class="d" d="M240 290h180M240 480h180"/>
+  <path class="d" d="M262 300v170M286 300v170M310 300v170M334 300v170M358 300v170M382 300v170M406 300v170" opacity=".35"/>
+  <!-- 5 przewod -->
+  <path d="M440 92H700q30 0 30 30V300" fill="none" stroke="#2b302d" stroke-width="16" stroke-linecap="round"/>
+  <path d="M440 92H700q30 0 30 30V300" fill="none" stroke="#f4f6f3" stroke-width="10" stroke-linecap="round"/>
+  <polygon class="h" points="716,300 744,300 750,314 744,328 716,328 710,314"/>
+  <!-- 6 czujnik cisnienia -->
+  <rect class="p" x="560" y="156" width="26" height="30" rx="3"/>
+  <polygon class="h" points="556,186 590,186 596,198 590,210 556,210 550,198"/>
+  <rect class="p" x="548" y="210" width="50" height="56" rx="10"/>
+  <path class="d" d="M573 266v30"/>
+  <!-- 7 korek spustowy -->
+  <polygon class="p" points="560,430 590,430 604,452 590,474 560,474 546,452"/>
+  <rect class="p" x="604" y="440" width="50" height="24" rx="3"/>
+  <path class="d" d="M614 440v24M624 440v24M634 440v24M644 440v24"/>
+  <!-- 8 podkladka korka -->
+  <ellipse class="p" cx="700" cy="452" rx="8" ry="30"/>
+  <!-- 9 sruba mocujaca -->
+  <rect class="h" x="850" y="80" width="40" height="26" rx="3"/>
+  <rect class="p" x="858" y="106" width="24" height="120" rx="3"/>
+  <path class="d" d="M858 130h24M858 145h24M858 160h24M858 175h24M858 190h24M858 205h24"/>
+  <!-- odnosniki -->
+  <g class="l">
+    <path d="M220 92H130"/><path d="M314 170H130"/><path d="M262 222H130"/><path d="M240 400H130"/><path d="M600 92V40"/>
+    <path d="M598 238H800"/><path d="M604 452v110"/><path d="M708 452H800"/><path d="M870 226v110"/>
+  </g>
+  <g class="e">
+    <circle cx="220" cy="92" r="3"/><circle cx="314" cy="170" r="3"/><circle cx="262" cy="222" r="3"/><circle cx="240" cy="400" r="3"/><circle cx="600" cy="92" r="3"/>
+    <circle cx="598" cy="238" r="3"/><circle cx="604" cy="452" r="3"/><circle cx="708" cy="452" r="3"/><circle cx="870" cy="226" r="3"/>
+  </g>
+  <text x="980" y="628" font-size="12" fill="#9aa39d" text-anchor="end">Schemat poglądowy – AgroSello</text>
+</svg>

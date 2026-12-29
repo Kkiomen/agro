@@ -1,0 +1,12 @@
+{% set variant = hookable_metadata.context.variant|default(null) %}
+
+<div class="as-bb as-bb--first">
+    {% if variant is not null %}
+        {% set has_discount = variant|sylius_has_discount({'channel': sylius.channel}) %}
+        {% set days = sylius.channel.channelPriceHistoryConfig.lowestPriceForDiscountedProductsCheckingPeriod %}
+        {% set has_lowest_price = variant|sylius_has_lowest_price({'channel': sylius.channel}) %}
+        {% hook 'prices' with { variant, has_discount, has_lowest_price, days } %}
+    {% else %}
+        <div class="as-pdp__price" {{ sylius_test_html_attribute('product-price', 'sylius.ui.unavailable'|trans ) }}>{{ 'sylius.ui.unavailable'|trans }}</div>
+    {% endif %}
+</div>

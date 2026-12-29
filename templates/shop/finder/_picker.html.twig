@@ -1,0 +1,18 @@
+{# Wybor maszyny: marka, model, silnik. Bez JavaScriptu zostaje jedna lista; skrypt finder.js zamienia ja na trzy. #}
+{% set picker_id = picker_id|default('mp') %}
+{% set required = required|default(false) %}
+<div class="as-picker" data-as-picker>
+    <div class="as-picker__field" data-picker-source>
+        <label class="form-label" for="{{ picker_id }}-variant">Maszyna</label>
+        <select class="form-select" id="{{ picker_id }}-variant" name="variant"{{ required ? ' required' }}>
+            <option value="">— wybierz —</option>
+            {% for brand, models in agrosello_machine_tree() %}
+                <optgroup label="{{ brand }}">
+                    {% for model, variants in models %}{% for v in variants %}
+                        <option value="{{ v.slug }}" data-brand="{{ brand }}" data-model="{{ model }}" data-engine="{{ v.engine ? v.engine.fullName ~ ' (' ~ v.engine.cylindersLabel ~ ')' : '' }}" data-name="{{ v.name }}">{{ v.fullName }}{% if variants|length > 1 and v.engine %} – {{ v.engine.fullName }}{% endif %}</option>
+                    {% endfor %}{% endfor %}
+                </optgroup>
+            {% endfor %}
+        </select>
+    </div>
+</div>

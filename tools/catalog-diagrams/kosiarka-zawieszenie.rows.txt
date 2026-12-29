@@ -1,0 +1,57 @@
+1|0075-010-144.00|Wieszak|1|
+2|0075-020-130.00|Sprężyna|1|
+3|0094-030-127.20|Tuleja łożyska|2|
+4|0094-030-184.00|Dekiel|1|
+5|0094-030-192.00|Tuleja ślizgowa|2|
+6|0094-050-111.10|Tulejka sprężyny|1|
+7|0094-050-114.10|Sworzeń z otworem|1|
+8|0094-050-115.10|Czop z gwintem|1|
+9|0133-030-110.00|Czop zawieszenia|2|
+10|0133-030-134.00|Sworzeń|1|
+11|0133-030-136.00|Tulejka|1|
+12|0133-030-138.11|Sworzeń górny|1|
+13|0133-030-149.00|Płaskownik-ucho lewe|1|
+14|0133-030-155.00|Podkładka|2|
+15|0133-030-156.00|Uszczelka samoprzylepna 20x3 mm L=8|2|
+16|0133-030-510.20|Rama zawieszenia|1|
+17|0133-030-520.11|Belka zawieszenia|1|
+18|0133-030-530.20|Łącznik|1|
+19|0133-030-540.00|Blokada postojowa|1|
+20|0133-030-550.00|Łącznik krzyżowy|1|
+21|0133-030-570.22|Uchwyt górny|1|
+22|0133-030-580.00|Napęd WPM|1|Tablica 3
+23|0133-030-610.00|Podpora spaw|1|
+24|0133-030-620.00|Uchwyt spaw|1|
+25|0133-030-630.00|Linka kpl|1|
+26|0133-050-520.00|Śruba napinacza|1|
+27|0639-361-040|Pierścień osadczy sprężynujący Z 35 x 2,5|1|
+28|0651-610-053ZN|Zawleczka 5 x 40 - St A3L|4|
+29|0651-610-074ZN|Przetyczka 17 x 45 A- St A3L|1|
+30|0653-135-187ZN|Śruba M12 x 80 - 8,8 - A3L|1|
+31|0653-156-014ZN|Nakrętka samozab. M 8- 8- A3L|1|
+32|0653-156-015ZN|Nakrętka samozab. M12-8-A3L|2|
+33|0653-182-061ZN|Podkładka 8 - A3L|2|
+34|0653-183-001ZN|Podkładka okrągła 20 A3L|4|
+35|0653-183-047ZN|Podkładka 13,5 - A3L (M12)|1|
+36|0653-184-004ZN|Podkładka 23 - A3L|2|
+37|0653-184-005ZN|Podkładka Standard 16 NL A3L|2|
+38|0653-185-009ZN|Podkładka okrągła 36 A3L|1|
+39|0653-312-010ZN|Śruba M8 x 65 - 8.8 - A3L|1|
+40|0653-314-006ZN|Śruba M16 x 50 - 8,8 - A3L|2|
+41|0653-323-022ZN|Nakrętka sześciokątna M12-8-A3L|1|
+42|0653-512-004|Kołek sprężysty - 10 x 100 - St|1|
+43|0653-512-032ZN|Śruba M6 x 16 - 8,8 - B - A3L|4|
+44|0653-512-038|Kołek sprężysty - 8 x 80 - St|2|
+45|0653-512-049|Kołek sprężysty - 14 x 80 - St|2|
+46|0653-512-112|Kołek sprężysty - 6 x 40 - St|1|
+47|0653-512-115|Kołek sprężysty - 8 x 50 - St|2|
+48|0653-512-205|Kołek sprężysty - 16 x 100 - St|1|
+49|0653-514-126ZN|Sworzeń B-22x75-St|2|
+50|0653-514-170ZN|Sworzeń B-20x120-St A3L|2|
+51|0659-000-003|Smarowniczka St M6x1|4|
+52|0659-000-035|Smarowniczka St M8x1|1|
+53|0829-800-274|Zawleczka 12 x 45 A- St A3L|1|
+54|089-000992-0.091|Zawleczka|1|
+55|1362-690-085|Zaślepka kwadratowa 40x40x5 (czarna)|1|
+56|5184-050-110.00|Sprężyna napinacza|1|
+57|8912-010-102.00|Przetyczka|1|

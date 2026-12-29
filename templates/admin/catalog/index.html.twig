@@ -1,0 +1,40 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Katalogi części' %}
+
+{% block actions %}
+    <a class="btn btn-primary" href="{{ path('app_admin_catalog_machine_create') }}">{{ ux_icon('tabler:plus') }} Dodaj maszynę</a>
+    <a class="btn" href="{{ path('app_shop_catalog_index', { _locale: 'pl_PL' }) }}" target="_blank" rel="noopener">{{ ux_icon('tabler:external-link') }} Zobacz w sklepie</a>
+{% endblock %}
+
+{% block page %}
+    <div class="card">
+        <div class="card-body border-bottom">
+            <p class="text-secondary mb-0">Maszyna → zespoły (rysunki) → pozycje na rysunku. Pozycję można powiązać z produktem sklepu po jego kodzie – wtedy klient doda ją do koszyka prosto z rysunku.</p>
+        </div>
+        {% if machines is empty %}
+            <div class="card-body text-center py-5">
+                <p class="text-secondary">Nie ma jeszcze katalogów.</p>
+                <a class="btn btn-primary" href="{{ path('app_admin_catalog_machine_create') }}">Dodaj pierwszą maszynę</a>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Maszyna</th><th>Marka</th><th>Rodzaj</th><th class="text-end">Zespoły</th><th class="text-end">Pozycje</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        {% for machine in machines %}
+                            <tr>
+                                <td><a href="{{ path('app_admin_catalog_machine', { id: machine.id }) }}" class="fw-bold">{{ machine.name }}</a><div class="text-secondary small">{{ machine.subtitle }}</div></td>
+                                <td>{{ machine.brand }}</td>
+                                <td>{{ machine.tractor ? 'Ciągnik' : 'Maszyna' }}</td>
+                                <td class="text-end">{{ machine.assemblies|length }}</td>
+                                <td class="text-end">{{ machine.assemblies|reduce((sum, a) => sum + a.positions|length, 0) }}</td>
+                                <td>{% if machine.enabled %}<span class="badge bg-success-lt">widoczna</span>{% else %}<span class="badge bg-secondary-lt">ukryta</span>{% endif %}</td>
+                                <td class="text-end"><a class="btn btn-sm" href="{{ path('app_admin_catalog_machine', { id: machine.id }) }}">Zespoły</a> <a class="btn btn-sm" href="{{ path('app_admin_catalog_machine_update', { id: machine.id }) }}">Edytuj</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

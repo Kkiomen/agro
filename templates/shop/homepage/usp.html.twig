@@ -1,0 +1,29 @@
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+{% set email = sylius.channel.contactEmail|default(null) %}
+<section class="container as-help-section" aria-labelledby="as-help-title">
+    <div class="as-help-card">
+        <div class="as-help-card__intro">
+            <span class="as-pill-tag">Pomoc w doborze</span>
+            <h2 id="as-help-title" class="as-help-card__title">Nie masz pewności, która część pasuje?</h2>
+            <p class="as-help-card__text">Zanim zamówisz, sprawdzimy to razem z Tobą. Wystarczy model maszyny albo numer ze starej części.</p>
+            <div class="as-help-card__actions">
+                {% if phone %}<a class="btn btn-primary btn-lg as-btn-pill" href="tel:{{ phone|replace({' ': ''}) }}">{{ ux_icon('tabler:phone-call') }} {{ phone }}</a>{% endif %}
+                {% if email %}<a class="btn btn-outline-primary btn-lg as-btn-pill" href="mailto:{{ email }}?subject=Dob%C3%B3r%20cz%C4%99%C5%9Bci">{{ ux_icon('tabler:mail') }} Napisz do nas</a>{% endif %}
+            </div>
+        </div>
+        <ol class="as-steps">
+            <li class="as-step">
+                <span class="as-step__num" aria-hidden="true">1</span>
+                <div><h3>Znajdź numer części</h3><p>Na starej części, w katalogu maszyny albo na tabliczce znamionowej.</p></div>
+            </li>
+            <li class="as-step">
+                <span class="as-step__num" aria-hidden="true">2</span>
+                <div><h3>Wpisz go w wyszukiwarkę</h3><p>Szukamy też po numerach zamiennych (OEM) i modelu maszyny.</p></div>
+            </li>
+            <li class="as-step">
+                <span class="as-step__num" aria-hidden="true">3</span>
+                <div><h3>Nie ma wyniku? Daj znać</h3><p>Zadzwoń albo napisz. Sprawdzimy dostępność u dostawców.</p></div>
+            </li>
+        </ol>
+    </div>
+</section>

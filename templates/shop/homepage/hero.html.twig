@@ -1,0 +1,57 @@
+{% set active = agrosello_garage_active() %}
+<section class="as-hero" aria-labelledby="as-hero-title">
+    <div class="container">
+        <div class="as-hero__main as-hero__main--wide">
+            <svg class="as-hero__contours" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                <g fill="none" stroke="currentColor" stroke-width="1.2">
+                    {% for i in 1..9 %}
+                        <path d="M{{ -50 + i * 12 }} {{ 420 - i * 8 }} C {{ 150 + i * 10 }} {{ 260 - i * 18 }}, {{ 360 - i * 6 }} {{ 380 - i * 22 }}, {{ 560 + i * 4 }} {{ 200 - i * 12 }} S {{ 820 - i * 8 }} {{ 40 + i * 9 }}, 880 {{ -20 + i * 14 }}"/>
+                    {% endfor %}
+                </g>
+            </svg>
+            <div class="as-hero__content">
+                <h1 id="as-hero-title" class="as-hero__title">Znajdź właściwą część <span class="as-hl">za pierwszym razem</span></h1>
+                <p class="as-hero__lead">Napisz tak, jak powiedziałbyś w sklepie. Rozumiemy też numery katalogowe i OEM.</p>
+
+                <form class="as-hero__search" action="{{ path('app_shop_product_search') }}" method="get" role="search" data-as-suggest="{{ path('app_shop_product_suggest') }}">
+                    <label for="as-hero-q" class="visually-hidden">Szukaj części</label>
+                    {{ ux_icon('tabler:search', { class: 'as-hero__search-icon', 'aria-hidden': 'true' }) }}
+                    <input id="as-hero-q" type="search" name="q" placeholder="np. rurka od chłodzenia C-360" minlength="2" required autocomplete="off">
+                    <button type="submit" class="btn btn-primary">Szukaj</button>
+                </form>
+
+                <div class="as-hero__chips">
+                    {% for q in ['rurka od chłodzenia C-360', 'pompa wody MTZ', 'filtr oleju C-360', 'łożysko 6206'] %}
+                        <a href="{{ path('app_shop_product_search', { q: q }) }}">{{ q }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <img class="as-hero__tractor" src="{{ asset('images/machines/red-cab.webp') }}" alt="" width="1200" height="1000" fetchpriority="high">
+        </div>
+
+        <div class="as-hfind">
+            {% if active and active.variant %}
+                <div class="as-hfind__active">
+                    {{ include('shop/finder/_picture.html.twig', { variant: active.variant }) }}
+                    <div><span>Twoja maszyna</span><strong>{{ active.label }}</strong></div>
+                    <a class="btn btn-cta" href="{{ path('app_shop_finder_machine', { slug: active.variant.slug }) }}">Pokaż pasujące części</a>
+                    <a href="{{ path('app_shop_finder') }}">Inna maszyna</a>
+                </div>
+            {% else %}
+                <form method="post" action="{{ path('app_shop_finder_choose') }}">
+                    <h2>Albo wybierz maszynę</h2>
+                    <input type="hidden" name="_token" value="{{ csrf_token('agrosello_finder') }}">
+                    {% include 'shop/finder/_picker.html.twig' with { picker_id: 'hp', required: true } only %}
+                    <button class="btn btn-cta" type="submit">Pokaż części</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <ul class="as-trust-strip" aria-label="Dlaczego AgroSello">
+            <li>{{ ux_icon('tabler:truck') }} Wysyłka kurierem lub paletą</li>
+            <li>{{ ux_icon('tabler:building-store') }} Odbiór osobisty</li>
+            <li>{{ ux_icon('tabler:receipt-2') }} Faktura VAT do każdego zamówienia</li>
+            <li>{{ ux_icon('tabler:heart-handshake') }} Dopasowanie sprawdza specjalista</li>
+        </ul>
+    </div>
+</section>

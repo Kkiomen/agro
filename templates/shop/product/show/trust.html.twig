@@ -1,0 +1,7 @@
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+<ul class="as-trust">
+    <li>{{ ux_icon('tabler:truck-delivery') }}<span><strong>Kurier lub paleta</strong>koszt policzymy w koszyku</span></li>
+    <li>{{ ux_icon('tabler:building-store') }}<span><strong>Odbiór osobisty</strong>bez kosztów dostawy</span></li>
+    <li>{{ ux_icon('tabler:arrow-back-up') }}<span><strong>14 dni na zwrot</strong>dla klientów indywidualnych</span></li>
+    <li>{{ ux_icon('tabler:headset') }}<span><strong>Nie wiesz, czy pasuje?</strong>{% if phone %}<a href="tel:{{ phone|replace({' ': ''}) }}">{{ phone }}</a>{% else %}<a href="{{ path('app_shop_part_inquiry') }}">zapytaj nas</a>{% endif %}</span></li>
+</ul>

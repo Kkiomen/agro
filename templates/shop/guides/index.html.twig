@@ -1,0 +1,34 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% block title %}Poradniki – części do maszyn rolniczych | {{ parent() }}{% endblock %}
+{% block content %}
+<div class="container as-section as-guides">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Poradniki' }] } %}
+    <h1 class="as-section__title mb-1">Poradniki</h1>
+    <p class="text-body-secondary">Nietypowe usterki i proste wyjaśnienia dla kogoś, kto robi to pierwszy raz.</p>
+    <h2 class="as-guides__group">Nietypowe naprawy</h2>
+    <p class="text-body-secondary mb-0">Prawdziwe przypadki z forów, w których przyczyna okazała się inna, niż wszyscy myśleli.</p>
+    <ul class="as-guides__list" role="list">
+        {% for slug, g in repairs %}
+            <li><a class="as-guide-card" href="{{ path('app_shop_guide', { slug }) }}">
+                <span class="as-guide-card__icon">{{ ux_icon(g.icon) }}</span>
+                {% if g.topic is defined %}<span class="as-guide-card__topic">{{ g.topic }}</span>{% endif %}
+                <span class="as-guide-card__title">{{ g.title }}</span>
+                <span class="as-guide-card__lead">{{ g.lead }}</span>
+                <span class="as-guide-card__meta">{{ g.minutes }} min czytania {{ ux_icon('tabler:arrow-right') }}</span>
+            </a></li>
+        {% endfor %}
+    </ul>
+    <h2 class="as-guides__group">Dobór części i obsługa</h2>
+    <ul class="as-guides__list" role="list">
+        {% for slug, g in guides %}
+            <li><a class="as-guide-card" href="{{ path('app_shop_guide', { slug }) }}">
+                <span class="as-guide-card__icon">{{ ux_icon(g.icon) }}</span>
+                {% if g.topic is defined %}<span class="as-guide-card__topic">{{ g.topic }}</span>{% endif %}
+                <span class="as-guide-card__title">{{ g.title }}</span>
+                <span class="as-guide-card__lead">{{ g.lead }}</span>
+                <span class="as-guide-card__meta">{{ g.minutes }} min czytania {{ ux_icon('tabler:arrow-right') }}</span>
+            </a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

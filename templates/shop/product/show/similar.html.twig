@@ -1,0 +1,9 @@
+{# Czesci podobne wskazane przez specjaliste. To nie sa zamienniki - zawsze piszemy, czym sie roznia. #}
+{% set similar = agrosello_similar(hookable_metadata.context.product) %}
+{% if similar is not empty %}
+    <section class="as-psec" id="podobne" aria-labelledby="podobne-t">
+        <h2 class="as-psec__title" id="podobne-t">Części podobne</h2>
+        <p class="as-psec__lead">Łatwo je pomylić. To nie są zamienniki – sprawdź, czym się różnią.</p>
+        <ul class="as-prows" role="list">{% for s in similar %}{% include 'shop/finder/_row.html.twig' with { product: s.similar, note: s.difference } only %}{% endfor %}</ul>
+    </section>
+{% endif %}

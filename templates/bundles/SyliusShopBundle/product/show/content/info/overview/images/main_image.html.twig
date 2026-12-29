@@ -1,0 +1,15 @@
+{% set product = hookable_metadata.context.product %}
+
+<div class="col">
+    {% if product.images|length > 0 %}
+        <a href="{{ hookable_metadata.context.original_path }}" class="as-gallery__main{% if product.images|length < 2 %} spotlight{% endif %}" aria-label="Powiększ zdjęcie: {{ product.name }}">
+            <img id="main-image" src="{{ hookable_metadata.context.path }}" alt="{{ product.name }}" width="800" height="600" {{ sylius_test_html_attribute('main-image', product.images.first.type) }} />
+            <span class="as-gallery__zoom" aria-hidden="true">{{ ux_icon('tabler:zoom-in') }}</span>
+        </a>
+        <p class="as-gallery__note">Ilustracja poglądowa</p>
+    {% else %}
+        <div class="as-pimage-empty" {{ sylius_test_html_attribute('main-image') }}>
+            {% include 'shop/product/placeholder.html.twig' %}
+        </div>
+    {% endif %}
+</div>

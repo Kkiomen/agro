@@ -1,0 +1,18 @@
+{% set product = hookable_metadata.context.product %}
+{% set variant = hookable_metadata.context.variant|default(product|sylius_resolve_variant) %}
+{% set channel_context = { channel: sylius.channel } %}
+
+<div class="as-card__media">
+    {% if variant is not null and variant|sylius_has_discount(channel_context) %}
+        {% set price = variant|sylius_calculate_price(channel_context) %}
+        {% set original = variant|sylius_calculate_original_price(channel_context) %}
+        {% if original > 0 %}
+            <span class="as-card__badge">-{{ ((original - price) * 100 / original)|round }}%</span>
+        {% endif %}
+    {% endif %}
+    {% if product.images|length > 0 %}
+        {{ component('sylius_shop:main_image', { product: product, class: 'as-card__img' }) }}
+    {% else %}
+        {% include 'shop/product/placeholder.html.twig' %}
+    {% endif %}
+</div>

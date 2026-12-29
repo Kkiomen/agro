@@ -1,0 +1,12 @@
+<div class="col">
+    <form class="as-catsearch" method="get" action="{{ path('sylius_shop_product_index', {'slug': app.request.attributes.get('slug')}) }}" role="search">
+        {% hook 'search' %}
+        {% for name, value in agrosello_category_filters().query|default({}) %}
+            {% if value is iterable %}
+                {% for item in value %}<input type="hidden" name="criteria[facets][{{ name }}][]" value="{{ item }}">{% endfor %}
+            {% else %}
+                <input type="hidden" name="criteria[facets][{{ name }}]" value="{{ value }}">
+            {% endif %}
+        {% endfor %}
+    </form>
+</div>

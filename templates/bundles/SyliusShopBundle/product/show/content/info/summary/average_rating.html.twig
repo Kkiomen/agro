@@ -1,0 +1,14 @@
+{% import '@SyliusShop/shared/macro/rating.html.twig' as rating %}
+{% set product = hookable_metadata.context.product %}
+{% set count = product.acceptedReviews|length %}
+{% set questions = agrosello_product_questions(product)|length %}
+<div class="as-pdp__rating">
+    {% if count > 0 %}
+        <span {{ sylius_test_html_attribute('average-rating', product.averageRating|round(2)) }}>{{ rating.show(product.averageRating|round) }}</span>
+        <a href="#opinie">{{ count }} {{ count == 1 ? 'opinia' : (count % 10 in [2, 3, 4] and count % 100 not in [12, 13, 14] ? 'opinie' : 'opinii') }}</a>
+    {% else %}
+        <a href="#opinie">{{ ux_icon('tabler:star') }} Brak opinii</a>
+    {% endif %}
+    <span aria-hidden="true">·</span>
+    <a href="#pytania">{{ ux_icon('tabler:message-circle-question') }} {{ questions > 0 ? questions ~ ' ' ~ (questions == 1 ? 'pytanie' : (questions % 10 in [2, 3, 4] and questions % 100 not in [12, 13, 14] ? 'pytania' : 'pytań')) : 'Zadaj pytanie' }}</a>
+</div>

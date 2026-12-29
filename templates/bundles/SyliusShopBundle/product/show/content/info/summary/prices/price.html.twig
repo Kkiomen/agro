@@ -1,0 +1,14 @@
+{% set variant = hookable_metadata.context.variant %}
+{% set ctx = { channel: sylius.channel } %}
+<div class="as-pdp__prices" {{ attributes }}>
+    <span class="as-pdp__price{{ has_discount ? ' as-pdp__price--promo' }}" {{ sylius_test_html_attribute('product-price', price) }}>{{ price }}</span>
+    {% if has_discount %}
+        {% set now = variant|sylius_calculate_price(ctx) %}
+        {% set was = variant|sylius_calculate_original_price(ctx) %}
+        <del class="as-pdp__old" {{ sylius_test_html_attribute('product-original-price', original_price) }}><span class="visually-hidden">Cena regularna: </span>{{ original_price }}</del>
+        {% if was > now %}
+            {% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+            <span class="as-pdp__save">−{{ ((was - now) / was * 100)|round }}%<span class="as-pdp__save-amount">oszczędzasz {{ money.convertAndFormat(was - now) }}</span></span>
+        {% endif %}
+    {% endif %}
+</div>

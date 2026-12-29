@@ -1,0 +1,13 @@
+{# Koniec ramki zakupu (lista zakupowa) i pod nia rowne przyciski udostepniania: lista zakupowa (zalogowani) i wyslanie czesci klientowi / mechanikowi. #}
+{% set product = hookable_metadata.context.product %}
+{% set catalog_no = agrosello_attribute(product, 'nr_katalogowy') %}
+{% set url = url('sylius_shop_product_show', { slug: product.slug }) %}
+{% set share_text = product.name ~ (catalog_no ? ' (nr ' ~ catalog_no ~ ')' : '') %}
+<div class="as-bb as-bb--actions">
+    {% include 'shop/lists/_open_button.html.twig' with { product, class: 'as-listlink', label: 'Dodaj do listy zakupowej', id: 'dodaj-do-listy', page_quantity: true } only %}
+</div>
+<div class="as-share as-share--even" data-as-share data-url="{{ url }}" data-title="{{ share_text }}">
+    <button type="button" class="as-share__btn" data-as-share-native>{{ ux_icon('tabler:share') }} Wyślij</button>
+    <a class="as-share__btn" href="https://wa.me/?text={{ (share_text ~ ' ' ~ url)|url_encode }}" target="_blank" rel="noopener">{{ ux_icon('tabler:brand-whatsapp') }} WhatsApp</a>
+    <button type="button" class="as-share__btn" data-as-copy="{{ url }}">{{ ux_icon('tabler:link') }} Kopiuj link<span class="as-copy__done" aria-hidden="true">Skopiowano</span></button>
+</div>

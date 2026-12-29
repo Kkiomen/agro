@@ -1,0 +1,90 @@
+{# Rendered with \Sylius\Bundle\ShopBundle\Twig\Component\Taxon\MenuComponent #}
+{% import 'shop/macros.html.twig' as as %}
+
+<div class="as-nav w-100">
+    {% if taxons|length > 0 %}
+        <nav class="navbar offcanvas-lg offcanvas-start offcanvas-wide p-0" id="navbarNav" aria-label="{{ 'sylius.ui.taxon_navigation_desktop'|trans }}">
+            <div class="offcanvas-header">
+                <h2 class="offcanvas-title fs-5">Kategorie</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#navbarNav" aria-label="{{ 'sylius.ui.close'|trans }}"></button>
+            </div>
+
+            <div class="offcanvas-body p-0 w-100 d-block">
+                {# --- desktop: rzad kategorii z ikonami --- #}
+                <div class="container d-none d-lg-block">
+                    <ul class="as-catbar" {{ sylius_test_html_attribute('menu') }}>
+                        {% for taxon in taxons %}
+                            <li class="as-catbar__item">
+                                <a class="as-catbar__link" href="{{ as.taxon_url(taxon) }}" {{ sylius_test_html_attribute('menu-item', taxon.name) }}>
+                                    {{ as.taxon_icon(taxon.code, 'as-catbar__icon') }}
+                                    <span class="as-catbar__label">{{ as.taxon_short(taxon) }}</span>
+                                </a>
+                                {% if taxon.enabledChildren|length > 0 %}
+                                    <div class="as-catbar__drop">
+                                        <a class="as-catbar__drop-title" href="{{ as.taxon_url(taxon) }}">{{ taxon.name }} {{ ux_icon('tabler:arrow-right', { class: 'icon' }) }}</a>
+                                        <ul>
+                                            {% for child in taxon.enabledChildren %}
+                                                <li><a href="{{ as.taxon_url(child) }}">{{ child.name }}</a></li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% set garage_active = agrosello_garage_active() %}
+                    <ul class="as-subnav">
+                        <li><a href="{{ path('app_shop_finder') }}" class="as-subnav--catalog">{{ ux_icon('tabler:checklist', { class: 'icon' }) }} Dobierz część</a></li>
+                        <li><a href="{{ path('app_shop_catalog_index') }}" class="as-subnav--catalog">{{ ux_icon('tabler:book-2', { class: 'icon' }) }} Katalogi części</a></li>
+                        <li><a href="{{ path('app_shop_garage') }}" class="as-subnav--garage">{{ ux_icon('tabler:tractor', { class: 'icon' }) }} {% if garage_active %}<strong title="Moja maszyna: {{ garage_active.label }}">{{ garage_active.label|length > 16 ? garage_active.label|slice(0, 15) ~ '…' : garage_active.label }}</strong>{% else %}Moje maszyny{% endif %}</a></li>
+                        <li><a href="{{ path('app_shop_lists') }}">{{ ux_icon('tabler:clipboard-list', { class: 'icon' }) }} Listy zakupowe</a></li>
+                        <li><a href="{{ path('app_shop_part_inquiry') }}">{{ ux_icon('tabler:camera', { class: 'icon' }) }} Po zdjęciu</a></li>
+                        <li><a href="{{ path('app_shop_dimension_search') }}">{{ ux_icon('tabler:ruler-measure', { class: 'icon' }) }} Po wymiarach</a></li>
+                        <li><a href="{{ path('app_shop_kits') }}">Zestawy serwisowe</a></li>
+                        <li><a href="{{ path('app_shop_quick_order') }}">Szybkie zamówienie</a></li>
+                        <li><a href="{{ path('app_shop_guides') }}">Poradniki</a></li>
+                        <li><a href="{{ path('sylius_shop_homepage') }}#promocje" class="as-subnav--promo">Promocje</a></li>
+                        <li><a href="{{ path('app_shop_b2b') }}" class="as-subnav--b2b">Dla firm</a></li>
+                    </ul>
+                </div>
+
+                {# --- mobile --- #}
+                <div class="d-lg-none as-mnav">
+                    <div class="as-mnav__item">
+                        <a class="as-mnav__link as-mnav__link--catalog" href="{{ path('app_shop_catalog_index') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:book-2') }}</span>Katalogi części</a>
+                    </div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_finder') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:checklist') }}</span>Dobierz część do maszyny</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_garage') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:tractor') }}</span>Moje maszyny</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_lists') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:clipboard-list') }}</span>Listy zakupowe</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_part_inquiry') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:camera') }}</span>Dobierz część po zdjęciu</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_dimension_search') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:ruler-measure') }}</span>Szukaj po wymiarach</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_kits') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:package') }}</span>Zestawy serwisowe</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_quick_order') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:list-check') }}</span>Szybkie zamówienie</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_guides') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:book') }}</span>Poradniki</a></div>
+                    <div class="as-mnav__item"><a class="as-mnav__link" href="{{ path('app_shop_b2b') }}"><span class="as-mnav__icon">{{ ux_icon('tabler:building') }}</span>Dla firm</a></div>
+                    {% for taxon in taxons %}
+                        <div class="as-mnav__item">
+                            <div class="d-flex align-items-center">
+                                <a class="as-mnav__link flex-grow-1" href="{{ as.taxon_url(taxon) }}">
+                                    <span class="as-mnav__icon">{{ as.taxon_icon(taxon.code) }}</span>{{ taxon.name }}
+                                </a>
+                                {% if taxon.enabledChildren|length > 0 %}
+                                    <button class="btn btn-icon btn-transparent as-mnav__toggle collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#as-mnav-{{ taxon.code }}" aria-expanded="false" aria-controls="as-mnav-{{ taxon.code }}" aria-label="Pokaż podkategorie: {{ taxon.name }}">
+                                        {{ ux_icon('tabler:chevron-down', { class: 'icon' }) }}
+                                    </button>
+                                {% endif %}
+                            </div>
+                            {% if taxon.enabledChildren|length > 0 %}
+                                <ul class="collapse as-mnav__sub" id="as-mnav-{{ taxon.code }}">
+                                    {% for child in taxon.enabledChildren %}
+                                        <li><a href="{{ as.taxon_url(child) }}">{{ child.name }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </nav>
+    {% endif %}
+</div>

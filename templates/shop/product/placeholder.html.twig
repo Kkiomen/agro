@@ -1,0 +1,9 @@
+{# Brak zdjecia: ikona kategorii czesci zamiast pustego pola (kod taksonu glownego). #}
+{% import 'shop/macros.html.twig' as as %}
+{% set _p = product|default(null) %}
+{% set _t = _p ? _p.mainTaxon : null %}
+{% set _code = _t ? (_t.parent and _t.parent.code != 'kategorie' ? _t.parent.code : _t.code) : null %}
+<div class="as-placeholder" role="img" aria-label="Brak zdjęcia produktu">
+    <span class="as-placeholder__badge">{{ as.taxon_icon(_code, 'as-placeholder__icon') }}</span>
+    <span>Zdjęcie wkrótce</span>
+</div>

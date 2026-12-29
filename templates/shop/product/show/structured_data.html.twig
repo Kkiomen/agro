@@ -1,0 +1,30 @@
+{# Dane strukturalne schema.org/Product - Google moze pokazac cene i dostepnosc w wynikach. #}
+{% set product = hookable_metadata.context.product %}
+{% set variant = product|sylius_resolve_variant %}
+{% if variant %}
+    {% set a = agrosello_availability(variant) %}
+    {% set price = variant|sylius_calculate_price({ channel: sylius.channel }) %}
+    {% set producer = agrosello_attribute(product, 'producent') %}
+    {% set catalog_no = agrosello_attribute(product, 'nr_katalogowy') %}
+    {% set data = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.name,
+        sku: product.code,
+        url: url('sylius_shop_product_show', { slug: product.slug }),
+        description: (product.shortDescription ?: product.description)|default('')|striptags|slice(0, 300),
+        offers: {
+            '@type': 'Offer',
+            price: (price / 100)|number_format(2, '.', ''),
+            priceCurrency: sylius.channel.baseCurrency.code,
+            availability: a.status in ['in_stock', 'low_stock'] ? 'https://schema.org/InStock' : (a.status == 'supplier' ? 'https://schema.org/BackOrder' : 'https://schema.org/OutOfStock'),
+            itemCondition: product.partQuality == 'regenerated' ? 'https://schema.org/RefurbishedCondition' : 'https://schema.org/NewCondition',
+            url: url('sylius_shop_product_show', { slug: product.slug })
+        }
+    } %}
+    {% if catalog_no %}{% set data = data|merge({ mpn: catalog_no }) %}{% endif %}
+    {% if producer %}{% set data = data|merge({ brand: { '@type': 'Brand', name: producer } }) %}{% endif %}
+    {% if product.images.first %}{% set data = data|merge({ image: absolute_url(product.images.first.path|imagine_filter('sylius_shop_product_original')) }) %}{% endif %}
+    {% if product.acceptedReviews|length > 0 %}{% set data = data|merge({ aggregateRating: { '@type': 'AggregateRating', ratingValue: product.averageRating|round(1), reviewCount: product.acceptedReviews|length } }) %}{% endif %}
+    <script type="application/ld+json">{{ data|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
+{% endif %}

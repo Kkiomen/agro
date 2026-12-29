@@ -1,0 +1,59 @@
+{% import 'shop/macros.html.twig' as as %}
+{% set channel = sylius.channel %}
+{% set billing = channel.shopBillingData %}
+{% set taxons = channel.menuTaxon ? channel.menuTaxon.enabledChildren|slice(0, 7) : [] %}
+
+<div class="as-footer mt-auto">
+    <footer class="container">
+        <div class="row g-5 py-5">
+            <div class="col-12 col-lg-4">
+                <a href="{{ path('sylius_shop_homepage') }}" class="as-footer__logo d-inline-block mb-3 text-body" aria-label="{{ channel.name }} – strona główna">
+                    {% include '@SyliusShop/shared/logo.html.twig' %}
+                </a>
+                <p class="as-footer__about">Części do ciągników i maszyn rolniczych, hydraulika, łożyska, filtry, oleje i narzędzia dla gospodarstw i warsztatów.</p>
+                <ul class="as-footer__contact">
+                    {% if channel.contactPhoneNumber %}<li>{{ ux_icon('tabler:phone') }} <a href="tel:{{ channel.contactPhoneNumber|replace({' ': ''}) }}">{{ channel.contactPhoneNumber }}</a></li>{% endif %}
+                    {% if channel.contactEmail %}<li>{{ ux_icon('tabler:mail') }} <a href="mailto:{{ channel.contactEmail }}">{{ channel.contactEmail }}</a></li>{% endif %}
+                    {% if billing and billing.street %}<li>{{ ux_icon('tabler:map-pin') }} {{ billing.street }}, {{ billing.postcode }} {{ billing.city }}</li>{% endif %}
+                    <li>{{ ux_icon('tabler:clock') }} pn–pt 7:30–16:30, sob 8:00–13:00</li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <h2 class="as-footer__title">Kategorie</h2>
+                <ul class="as-footer__links">
+                    {% for taxon in taxons %}<li><a href="{{ as.taxon_url(taxon) }}">{{ taxon.name }}</a></li>{% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <h2 class="as-footer__title">Zakupy</h2>
+                <ul class="as-footer__links">
+                    <li><a href="#">Dostawa i płatności</a></li>
+                    <li><a href="#">Zwroty i reklamacje</a></li>
+                    <li><a href="#">Regulamin</a></li>
+                    <li><a href="#">Polityka prywatności</a></li>
+                </ul>
+            </div>
+
+            <div class="col-12 col-md-4 col-lg-3">
+                <h2 class="as-footer__title">Twoje konto</h2>
+                <ul class="as-footer__links">
+                    {% if app.user %}
+                        <li><a href="{{ path('sylius_shop_account_dashboard') }}">Moje konto</a></li>
+                        <li><a href="{{ path('sylius_shop_account_order_index') }}">Moje zamówienia</a></li>
+                    {% else %}
+                        <li><a href="{{ path('sylius_shop_login') }}">Zaloguj się</a></li>
+                        <li><a href="{{ path('sylius_shop_register') }}">Załóż konto</a></li>
+                    {% endif %}
+                    <li><a href="{{ path('sylius_shop_contact_request') }}">Kontakt</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="as-footer__bottom">
+            <span>&copy; {{ 'now'|date('Y') }} {{ channel.name }}. Wszystkie ceny zawierają VAT.</span>
+            <span>Płatność: przelew, płatność przy odbiorze</span>
+        </div>
+    </footer>
+</div>

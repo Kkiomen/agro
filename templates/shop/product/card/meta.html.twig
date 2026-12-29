@@ -1,0 +1,2 @@
+{% set product = hookable_metadata.context.product %}
+<div class="as-card__code">{{ agrosello_attribute(product, 'nr_katalogowy') ?? product.code }}</div>

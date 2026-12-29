@@ -1,0 +1,28 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = machine ? 'Edycja: ' ~ machine.name : 'Nowa maszyna' %}
+{% set breadcrumbs = [{ label: 'Katalogi części', url: path('app_admin_catalog_index') }] %}
+{% set v = form is not empty ? form : (machine ? { name: machine.name, slug: machine.slug, brand: machine.brand, badge: machine.badge, type: machine.type, subtitle: machine.subtitle, description: machine.description, position: machine.position, enabled: machine.enabled } : { enabled: true, type: 'tractor', position: 0 }) %}
+
+{% block page %}
+    {% for error in errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+    <form method="post" class="card">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label required" for="f-name">Nazwa</label><input class="form-control" id="f-name" name="name" value="{{ v.name|default('') }}" required placeholder="np. MTZ-80 / MTZ-82"></div>
+                <div class="col-md-3"><label class="form-label required" for="f-brand">Marka</label><input class="form-control" id="f-brand" name="brand" value="{{ v.brand|default('') }}" required placeholder="np. Belarus"></div>
+                <div class="col-md-3"><label class="form-label required" for="f-badge">Skrót na kafelku</label><input class="form-control" id="f-badge" name="badge" value="{{ v.badge|default('') }}" maxlength="12" required placeholder="np. MTZ"></div>
+                <div class="col-md-6"><label class="form-label" for="f-sub">Podtytuł</label><input class="form-control" id="f-sub" name="subtitle" value="{{ v.subtitle|default('') }}" placeholder="np. Silnik D-240 · 1974–2000"></div>
+                <div class="col-md-3"><label class="form-label" for="f-type">Rodzaj</label><select class="form-select" id="f-type" name="type"><option value="tractor" {{ v.type|default('') == 'tractor' ? 'selected' }}>Ciągnik</option><option value="machine" {{ v.type|default('') == 'machine' ? 'selected' }}>Maszyna rolnicza</option></select></div>
+                <div class="col-md-3"><label class="form-label" for="f-pos">Kolejność</label><input class="form-control" type="number" id="f-pos" name="position" value="{{ v.position|default(0) }}"></div>
+                <div class="col-md-6"><label class="form-label" for="f-slug">Adres w sklepie</label><input class="form-control" id="f-slug" name="slug" value="{{ v.slug|default('') }}" placeholder="zostaw puste – utworzymy z nazwy"></div>
+                <div class="col-12"><label class="form-label" for="f-desc">Uwaga dla klienta</label><textarea class="form-control" id="f-desc" name="description" rows="2" placeholder="np. Numery dotyczą wersji po 1985 r.">{{ v.description|default('') }}</textarea></div>
+                <div class="col-12"><label class="form-check"><input class="form-check-input" type="checkbox" name="enabled" value="1" {{ v.enabled|default(false) ? 'checked' }}><span class="form-check-label">Widoczna w sklepie</span></label></div>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between">
+            <a class="btn" href="{{ machine ? path('app_admin_catalog_machine', { id: machine.id }) : path('app_admin_catalog_index') }}">Anuluj</a>
+            <button class="btn btn-primary" type="submit">Zapisz</button>
+        </div>
+    </form>
+{% endblock %}

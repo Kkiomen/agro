@@ -1,0 +1,7 @@
+{% set order = hookable_metadata.context.order %}
+{% if order.items is not empty %}
+    <form method="post" action="{{ path('app_shop_account_reorder', { number: order.number }) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('agrosello_lists') }}">
+        <button class="btn btn-outline-secondary" type="submit">{{ ux_icon('tabler:repeat') }} Zamów ponownie</button>
+    </form>
+{% endif %}

@@ -1,0 +1,68 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Konto firmowe dla warsztatów i sklepów | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+<div class="container as-section as-b2b-page">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Dla firm' }] } %}
+    <div class="row g-4 g-xl-5">
+        <div class="col-lg-6">
+            <h1 class="as-section__title">Konto firmowe dla warsztatów, sklepów i gospodarstw</h1>
+            <p class="text-body-secondary">Kupujesz regularnie? Załóż konto firmowe – stałe ceny dla Twojej grupy i wygodne zamawianie dużych list.</p>
+            <ul class="as-b2b-page__perks" role="list">
+                <li>{{ ux_icon('tabler:discount') }}<span><strong>Ceny dla Twojej grupy</strong>rabat dla warsztatów i sklepów od każdej części, widoczny od razu po zalogowaniu</span></li>
+                <li>{{ ux_icon('tabler:receipt') }}<span><strong>Ceny netto i faktura VAT</strong>na dane firmy z wykazu VAT – bez przepisywania</span></li>
+                <li>{{ ux_icon('tabler:calendar-dollar') }}<span><strong>Przelew z odroczonym terminem</strong>14 lub 30 dni dla stałych klientów, z limitem kupieckim</span></li>
+                <li>{{ ux_icon('tabler:list-check') }}<span><strong>Szybkie zamówienie z listy lub CSV</strong>wklej 80 pozycji z Excela – reszta dzieje się sama</span></li>
+                <li>{{ ux_icon('tabler:bookmarks') }}<span><strong>Listy zakupowe i ponowne zamówienia</strong>„stałe na półkę”, „przegląd MTZ” – jednym kliknięciem do koszyka</span></li>
+                <li>{{ ux_icon('tabler:tractor') }}<span><strong>Maszyny klientów w jednym miejscu</strong>mechanik zapisuje maszyny klientów i od razu widzi, co do nich pasuje</span></li>
+            </ul>
+        </div>
+        <div class="col-lg-6">
+            <div class="as-b2b-page__box">
+                {% if customer is null %}
+                    <h2 class="h5 fw-bold">Jak dołączyć</h2>
+                    <ol class="as-inquiry__steps">
+                        <li><strong>Załóż konto</strong> w sklepie (1 minuta).</li>
+                        <li><strong>Wpisz NIP</strong> – dane firmy pobierzemy z wykazu podatników VAT.</li>
+                        <li><strong>Potwierdzimy</strong> warunki w ciągu 1 dnia roboczego.</li>
+                    </ol>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-cta btn-lg" href="{{ path('sylius_shop_register') }}">Załóż konto</a>
+                        <a class="btn btn-outline-secondary" href="{{ path('sylius_shop_login') }}">Mam konto – zaloguj się</a>
+                    </div>
+                {% elseif customer.group and customer.companyNip %}
+                    <h2 class="h5 fw-bold">{{ ux_icon('tabler:circle-check', { class: 'icon text-success' }) }} Masz konto firmowe</h2>
+                    <p class="mb-1">{{ customer.companyName }} · NIP {{ customer.companyNip }}</p>
+                    <p class="text-body-secondary">Grupa: <strong>{{ customer.group.name }}</strong>{% if customer.group.discountPercent > 0 %} · rabat {{ customer.group.discountPercent|number_format(customer.group.discountPercent == customer.group.discountPercent|round ? 0 : 1, ',') }}%{% endif %}{% if customer.paymentTermDays %} · przelew {{ customer.paymentTermDays }} dni{% endif %}</p>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-cta" href="{{ path('app_shop_quick_order') }}">{{ ux_icon('tabler:list-check') }} Szybkie zamówienie</a>
+                        <a class="btn btn-outline-secondary" href="{{ path('app_shop_account_lists') }}">{{ ux_icon('tabler:bookmarks') }} Moje listy zakupowe</a>
+                    </div>
+                {% elseif customer.b2bRequestedAt %}
+                    <h2 class="h5 fw-bold">{{ ux_icon('tabler:hourglass', { class: 'icon' }) }} Wniosek w weryfikacji</h2>
+                    <p>{{ customer.companyName }} · NIP {{ customer.companyNip }}<br>Złożony {{ customer.b2bRequestedAt|date('d.m.Y') }}. Odezwiemy się w ciągu 1 dnia roboczego{% if phone %} – pilne sprawy: <a href="tel:{{ phone|replace({' ': ''}) }}">{{ phone }}</a>{% endif %}.</p>
+                {% else %}
+                    <h2 class="h5 fw-bold">Wniosek o konto firmowe</h2>
+                    {% for e in errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+                    <form method="post" data-as-nip-form data-lookup-url="{{ path('app_shop_b2b_nip', { nip: '0000000000' }) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                        <label class="form-label" for="b-nip">NIP</label>
+                        <div class="input-group mb-1">
+                            <input class="form-control" id="b-nip" name="nip" value="{{ form.nip }}" required inputmode="numeric" autocomplete="off" placeholder="np. 123-456-32-18" data-as-nip>
+                            <button class="btn btn-outline-secondary" type="button" data-as-nip-fetch>Pobierz dane</button>
+                        </div>
+                        <p class="form-text mb-3" data-as-nip-status aria-live="polite">Dane pobierzemy z publicznego wykazu podatników VAT.</p>
+                        <label class="form-label" for="b-company">Nazwa firmy</label>
+                        <input class="form-control mb-3" id="b-company" name="company" value="{{ form.company }}" required maxlength="255" data-as-nip-name>
+                        <label class="form-label" for="b-phone">Telefon</label>
+                        <input class="form-control mb-3" id="b-phone" name="phone" value="{{ form.phone }}" required type="tel" autocomplete="tel">
+                        <button class="btn btn-cta w-100" type="submit">Wyślij wniosek</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

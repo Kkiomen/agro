@@ -1,0 +1,9 @@
+{# Listy zakupowe obok koszyka - zawsze pod reka. #}
+{% set count = app.user ? agrosello_customer_lists()|length : 0 %}
+<div class="col-auto">
+    <a class="btn btn-icon btn-transparent px-0 position-relative as-headlists" href="{{ path('app_shop_lists') }}" aria-label="Listy zakupowe{{ count ? ' (' ~ count ~ ')' }}">
+        {{ ux_icon('tabler:clipboard-list') }}
+        <span class="d-none d-lg-block ps-1">Listy</span>
+        <span class="position-absolute top-0 start-0 badge rounded-pill as-headlists__count" aria-hidden="true"{{ count ? '' : ' hidden' }}>{{ count }}</span>
+    </a>
+</div>

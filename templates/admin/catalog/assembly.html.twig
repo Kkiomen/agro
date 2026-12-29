@@ -1,0 +1,269 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set machine = assembly.machine %}
+{% set page_title = assembly.name %}
+{% set breadcrumbs = [{ label: 'Katalogi części', url: path('app_admin_catalog_index') }, { label: machine.name, url: path('app_admin_catalog_machine', { id: machine.id }) }] %}
+
+{% block actions %}
+    <a class="btn" href="{{ path('app_shop_catalog_assembly', { _locale: 'pl_PL', machineSlug: machine.slug, assemblySlug: assembly.slug }) }}" target="_blank" rel="noopener">{{ ux_icon('tabler:external-link') }} Podgląd w sklepie</a>
+    <button class="btn btn-primary" type="button" id="ed-save">{{ ux_icon('tabler:device-floppy') }} Zapisz pozycje</button>
+{% endblock %}
+
+{% block page %}
+<style>
+    .ed-stage { position: relative; border: 1px solid var(--tblr-border-color); border-radius: 6px; background: #fff; cursor: crosshair; user-select: none; }
+    .ed-stage img { display: block; width: 100%; height: auto; pointer-events: none; }
+    .ed-pt { position: absolute; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 5px; border: 2px solid #fff; border-radius: 13px; background: #6f7a72; color: #fff; font: 700 12px/22px system-ui, sans-serif; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.35); cursor: grab; }
+    .ed-pt.is-linked { background: #4a9a2f; }
+    .ed-pt.is-sel { background: #f6c915; color: #1d2420; box-shadow: 0 0 0 4px rgba(246,201,21,.45); z-index: 2; }
+    .ed-pt.is-drag { cursor: grabbing; }
+    .ed-table td { vertical-align: top; }
+    .ed-table tr.is-sel { --tblr-table-bg: #fffbe6; }
+    .ed-table input { min-width: 0; }
+    .ed-prodname { font-size: 12px; color: var(--tblr-secondary); }
+    .ed-status { min-height: 1.5rem; }
+</style>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Rysunek</h3>
+                    <div class="text-secondary small">Kliknij w puste miejsce, aby dodać pozycję. Przeciągnij numer, aby go przesunąć. Kliknij numer, aby edytować wiersz.</div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="ed-stage" id="ed-stage">
+                    <img src="{{ asset(assembly.diagram) }}" alt="Rysunek zespołu {{ assembly.name }}">
+                </div>
+                <div class="ed-status mt-2 small" id="ed-status" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h3 class="card-title">Pozycje (<span id="ed-count">0</span>)</h3>
+                <button class="btn btn-sm" type="button" id="ed-renumber" title="Ponumeruj kolejno 1, 2, 3… w obecnej kolejności">Numeruj kolejno</button>
+            </div>
+            <div class="table-responsive" style="max-height: 70vh">
+                <table class="table table-sm ed-table mb-0">
+                    <thead class="sticky-top bg-body"><tr><th style="width:4.5rem">Nr</th><th>Część</th><th style="width:4rem">Szt.</th><th></th></tr></thead>
+                    <tbody id="ed-rows"></tbody>
+                </table>
+            </div>
+            <div class="card-body text-secondary small border-top">Kod produktu wiąże pozycję z produktem sklepu (cena, dostępność, „do koszyka”). Zacznij wpisywać kod lub nazwę – pojawią się podpowiedzi.</div>
+        </div>
+    </div>
+</div>
+
+<datalist id="ed-products"></datalist>
+
+<form class="card mt-3" method="post" enctype="multipart/form-data" action="{{ path('app_admin_catalog_assembly_update', { id: assembly.id }) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+    <div class="card-header"><h3 class="card-title">Dane zespołu</h3></div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="z-name">Nazwa</label><input class="form-control" id="z-name" name="name" value="{{ assembly.name }}" required></div>
+            <div class="col-md-3"><label class="form-label" for="z-slug">Adres</label><input class="form-control" id="z-slug" name="slug" value="{{ assembly.slug }}"></div>
+            <div class="col-md-3"><label class="form-label" for="z-drawing">Nr rysunku zespołu</label><input class="form-control" id="z-drawing" name="drawing_number" maxlength="60" value="{{ assembly.drawingNumber }}"></div>
+            <div class="col-md-2"><label class="form-label" for="z-group">Nr tablicy / grupy</label><input class="form-control" id="z-group" name="group_number" value="{{ assembly.groupNumber }}"></div>
+            <div class="col-md-1"><label class="form-label" for="z-pos">Kolejność</label><input class="form-control" type="number" id="z-pos" name="position" value="{{ assembly.position }}"></div>
+            <div class="col-md-2"><label class="form-label" for="z-complete">Zespół kompletny (kod produktu)</label><input class="form-control" id="z-complete" name="complete_product" list="ed-products" value="{{ assembly.completeProduct ? assembly.completeProduct.code }}" data-ed-product></div>
+            <div class="col-md-8"><label class="form-label" for="z-note">Uwaga dla klienta</label><input class="form-control" id="z-note" name="note" value="{{ assembly.note }}" placeholder="np. Sprawdź średnicę tłoka przed zamówieniem"></div>
+            <div class="col-md-4"><label class="form-label" for="z-file">Wymień rysunek</label><input class="form-control" type="file" id="z-file" name="diagram" accept=".svg,.png,.jpg,.jpeg,.webp"><div class="form-hint">Numery zostają w tych samych miejscach (w % rysunku).</div></div>
+            <div class="col-12"><label class="form-check"><input class="form-check-input" type="checkbox" name="enabled" value="1" {{ assembly.enabled ? 'checked' }}><span class="form-check-label">Widoczny w sklepie</span></label></div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between">
+        <button class="btn btn-outline-danger" type="submit" form="z-delete">{{ ux_icon('tabler:trash') }} Usuń zespół</button>
+        <button class="btn btn-primary" type="submit">Zapisz dane zespołu</button>
+    </div>
+</form>
+<form id="z-delete" method="post" action="{{ path('app_admin_catalog_assembly_delete', { id: assembly.id }) }}" onsubmit="return confirm('Usunąć zespół „{{ assembly.name|e('js') }}” ze wszystkimi pozycjami? Tego nie da się cofnąć.');">
+    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+</form>
+
+<script>
+(() => {
+    const SAVE_URL = {{ path('app_admin_catalog_positions_save', { id: assembly.id })|json_encode|raw }};
+    const PRODUCTS_URL = {{ path('app_admin_catalog_products')|json_encode|raw }};
+    const TOKEN = {{ csrf_token(csrf_id)|json_encode|raw }};
+    let items = {{ positions|json_encode|raw }};
+    let selected = null;
+    let dirty = false;
+
+    const stage = document.getElementById('ed-stage');
+    const rows = document.getElementById('ed-rows');
+    const status = document.getElementById('ed-status');
+    const count = document.getElementById('ed-count');
+    const datalist = document.getElementById('ed-products');
+    const productNames = {};
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const setStatus = (text, kind = 'secondary') => { status.className = `ed-status mt-2 small text-${kind}`; status.textContent = text; };
+    const markDirty = () => { dirty = true; setStatus('Niezapisane zmiany – kliknij „Zapisz pozycje”.', 'warning'); };
+    const nextNumber = () => String(items.reduce((max, it) => Math.max(max, parseInt(it.number, 10) || 0), 0) + 1);
+
+    function renderPoints() {
+        stage.querySelectorAll('.ed-pt').forEach((el) => el.remove());
+        items.forEach((it, i) => {
+            const pt = document.createElement('button');
+            pt.type = 'button';
+            pt.className = 'ed-pt' + (it.productCode ? ' is-linked' : '') + (i === selected ? ' is-sel' : '');
+            pt.style.left = it.x + '%';
+            pt.style.top = it.y + '%';
+            pt.textContent = it.number || '?';
+            pt.title = it.name || 'Bez nazwy';
+            pt.dataset.index = i;
+            stage.appendChild(pt);
+            // kolejne odnosniki tej samej pozycji (tylko podglad)
+            (it.extraSpots || []).forEach(([x, y]) => {
+                const g = document.createElement('span');
+                g.className = 'ed-pt'; g.style.cssText = `left:${x}%;top:${y}%;opacity:.45;pointer-events:none`; g.textContent = it.number;
+                stage.appendChild(g);
+            });
+        });
+        count.textContent = items.length;
+    }
+
+    function renderRows() {
+        rows.innerHTML = items.map((it, i) => `
+            <tr data-index="${i}" class="${i === selected ? 'is-sel' : ''}">
+                <td><input class="form-control form-control-sm" data-f="number" value="${esc(it.number)}" maxlength="10" aria-label="Numer"></td>
+                <td>
+                    <input class="form-control form-control-sm mb-1" data-f="name" value="${esc(it.name)}" placeholder="Nazwa części" aria-label="Nazwa części">
+                    <div class="d-flex gap-1 mb-1">
+                        <input class="form-control form-control-sm" data-f="oem" value="${esc(it.oem)}" placeholder="Nr rysunku" aria-label="Numer rysunku">
+                        <input class="form-control form-control-sm" data-f="productCode" value="${esc(it.productCode)}" placeholder="Kod produktu" list="ed-products" aria-label="Kod produktu sklepu" data-ed-product>
+                    </div>
+                    <div class="d-flex gap-1 mb-1">
+                        <input class="form-control form-control-sm" data-f="additional" value="${esc(it.additional)}" placeholder="Dodatkowe numery" aria-label="Dodatkowe numery" maxlength="255">
+                        <input class="form-control form-control-sm" data-f="standard" value="${esc(it.standard)}" placeholder="Norma" aria-label="Norma" maxlength="120">
+                    </div>
+                    <input class="form-control form-control-sm" data-f="note" value="${esc(it.note)}" placeholder="Uwaga (opcjonalnie)" aria-label="Uwaga">
+                    <div class="ed-prodname">${esc(it.productName || '')}</div>
+                </td>
+                <td><input class="form-control form-control-sm" type="number" min="1" data-f="quantity" value="${esc(it.quantity)}" aria-label="Ilość w zespole"></td>
+                <td><button class="btn btn-sm btn-ghost-danger" type="button" data-remove title="Usuń pozycję" aria-label="Usuń pozycję ${esc(it.number)}">✕</button></td>
+            </tr>`).join('');
+    }
+
+    const render = () => { renderPoints(); renderRows(); };
+
+    function select(i, focusRow) {
+        selected = i;
+        render();
+        if (focusRow && i !== null) {
+            const row = rows.querySelector(`tr[data-index="${i}"]`);
+            row?.scrollIntoView({ block: 'nearest' });
+            row?.querySelector('[data-f="name"]')?.focus();
+        }
+    }
+
+    // --- rysunek: dodawanie i przeciaganie ---
+    let drag = null;
+    stage.addEventListener('pointerdown', (e) => {
+        const pt = e.target.closest('.ed-pt');
+        if (!pt) return;
+        e.preventDefault();
+        drag = { index: Number(pt.dataset.index), moved: false, el: pt };
+        pt.setPointerCapture(e.pointerId);
+        pt.classList.add('is-drag');
+    });
+    stage.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const r = stage.getBoundingClientRect();
+        const x = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100));
+        const y = Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100));
+        drag.moved = true;
+        items[drag.index].x = Math.round(x * 100) / 100;
+        items[drag.index].y = Math.round(y * 100) / 100;
+        drag.el.style.left = x + '%';
+        drag.el.style.top = y + '%';
+    });
+    stage.addEventListener('pointerup', () => {
+        if (!drag) return;
+        const { index, moved } = drag;
+        drag = null;
+        if (moved) markDirty();
+        select(index, !moved);
+    });
+    stage.addEventListener('click', (e) => {
+        if (e.target.closest('.ed-pt')) return;
+        const r = stage.getBoundingClientRect();
+        items.push({ number: nextNumber(), x: Math.round((e.clientX - r.left) / r.width * 10000) / 100, y: Math.round((e.clientY - r.top) / r.height * 10000) / 100, name: '', oem: '', additional: '', standard: '', extraSpots: [], quantity: 1, note: '', productCode: '', productName: '' });
+        markDirty();
+        select(items.length - 1, true);
+    });
+
+    // --- tabela ---
+    rows.addEventListener('input', (e) => {
+        const tr = e.target.closest('tr');
+        const field = e.target.dataset.f;
+        if (!tr || !field) return;
+        const it = items[Number(tr.dataset.index)];
+        it[field] = field === 'quantity' ? Math.max(1, parseInt(e.target.value, 10) || 1) : e.target.value;
+        if (field === 'productCode') { it.productName = productNames[e.target.value] || ''; tr.querySelector('.ed-prodname').textContent = it.productName; }
+        markDirty();
+        renderPoints();
+    });
+    rows.addEventListener('focusin', (e) => {
+        const tr = e.target.closest('tr');
+        if (!tr) return;
+        selected = Number(tr.dataset.index);
+        rows.querySelectorAll('tr').forEach((row) => row.classList.toggle('is-sel', row === tr));
+        renderPoints();
+    });
+    rows.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-remove]')) return;
+        items.splice(Number(e.target.closest('tr').dataset.index), 1);
+        selected = null;
+        markDirty();
+        render();
+    });
+    document.getElementById('ed-renumber').addEventListener('click', () => {
+        items.forEach((it, i) => { it.number = String(i + 1); });
+        markDirty();
+        render();
+    });
+
+    // --- podpowiedzi produktow ---
+    let timer = null;
+    document.addEventListener('input', (e) => {
+        if (!e.target.matches('[data-ed-product]')) return;
+        const q = e.target.value.trim();
+        clearTimeout(timer);
+        if (q.length < 2) return;
+        timer = setTimeout(async () => {
+            const res = await fetch(`${PRODUCTS_URL}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+            if (!res.ok) return;
+            const list = await res.json();
+            datalist.innerHTML = list.map((p) => { productNames[p.code] = p.name; return `<option value="${esc(p.code)}">${esc(p.name)}</option>`; }).join('');
+        }, 200);
+    });
+
+    // --- zapis ---
+    const saveButton = document.getElementById('ed-save');
+    saveButton.addEventListener('click', async () => {
+        saveButton.disabled = true;
+        setStatus('Zapisuję…');
+        try {
+            const res = await fetch(SAVE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': TOKEN }, body: JSON.stringify(items) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) { setStatus(data.error || 'Nie udało się zapisać.', 'danger'); return; }
+            dirty = false;
+            setStatus(`Zapisano ${data.saved} pozycji.`, 'success');
+        } catch {
+            setStatus('Brak połączenia z serwerem – spróbuj ponownie.', 'danger');
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    render();
+    setStatus(items.length ? 'Gotowe. Zmiany zapisuje przycisk „Zapisz pozycje”.' : 'Kliknij na rysunku, aby dodać pierwszą pozycję.');
+})();
+</script>
+{% endblock %}

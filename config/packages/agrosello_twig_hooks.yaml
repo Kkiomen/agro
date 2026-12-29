@@ -1,0 +1,235 @@
+# Uklad sklepu AgroSello zbudowany na hookach Sylius 2.
+# Szablony: templates/shop/** (nowe) i templates/bundles/SyliusShopBundle/** (nadpisania).
+
+sylius_twig_hooks:
+    hooks:
+        # --- Naglowek ---
+        'sylius_shop.base.header.top_bar':
+            info_message:
+                template: 'shop/header/top_bar_info.html.twig'
+            currency_switcher:
+                enabled: false
+            locale_switcher:
+                enabled: false
+
+        'sylius_shop.base.header.content':
+            search:
+                template: 'shop/header/search.html.twig'
+                priority: 250
+            agrosello_lists:
+                template: 'shop/header/lists.html.twig'
+                priority: 150
+
+        # --- Strona glowna ---
+        'sylius_shop.homepage.index':
+            banner:
+                template: 'shop/homepage/hero.html.twig'
+                priority: 300
+            machines:
+                template: 'shop/homepage/machines.html.twig'
+                priority: 280
+            catalogs:
+                template: 'shop/homepage/catalogs.html.twig'
+                priority: 260
+            client_lists:
+                template: 'shop/homepage/client_lists.html.twig'
+                priority: 240
+            latest_deals:
+                component: 'agrosello:promotions'
+                priority: 200
+                props:
+                    limit: 5
+                configuration:
+                    title: 'Promocje'
+                    test_attribute: 'latest-deals'
+                    anchor: 'promocje'
+            usp:
+                template: 'shop/homepage/usp.html.twig'
+                priority: 150
+            new_collection:
+                template: 'shop/homepage/b2b.html.twig'
+                priority: 100
+            latest_products:
+                priority: 0
+                props:
+                    limit: 10
+                configuration:
+                    title: 'Nowości'
+                    test_attribute: 'latest-products'
+                    anchor: 'nowosci'
+
+        # --- Okienko "Dodaj do listy" (wspolne dla kafelkow i strony towaru) ---
+        'sylius_shop.base.offcanvas':
+            agrosello_list_modal:
+                template: 'shop/lists/modal.html.twig'
+                priority: -100
+
+        # --- Karta produktu (lista) ---
+        'sylius_shop.shared.product.card.details':
+            meta:
+                template: 'shop/product/card/meta.html.twig'
+                priority: 50
+            garage_fit:
+                template: 'shop/product/card/fit.html.twig'
+                priority: 40
+
+        'sylius_shop.shared.product.card':
+            buy:
+                template: 'shop/product/card/buy.html.twig'
+                priority: -100
+
+        # --- Strona produktu ---
+        'sylius_shop.product.show.content.info.summary':
+            average_rating:
+                priority: 490
+            # Opis i numery sa pod ramka zakupu, zeby cena i przycisk byly widoczne bez przewijania
+            short_description:
+                priority: 98
+            catalog_promotions:
+                priority: 310
+            add_to_cart:
+                priority: 100
+            meta:
+                template: 'shop/product/show/meta.html.twig'
+                priority: 96
+            garage_fit:
+                template: 'shop/product/show/fit.html.twig'
+                priority: 440
+            agrosello_save_list:
+                template: 'shop/product/show/save_list.html.twig'
+                priority: 99
+            stock:
+                template: 'shop/product/show/stock.html.twig'
+                priority: 250
+            trust:
+                template: 'shop/product/show/trust.html.twig'
+                priority: -50
+
+        # Lewa kolumna: galeria + sekcje (zamiast akordeonu), ramka zakupu zostaje przyklejona obok
+        'sylius_shop.product.show.content.info.overview':
+            accordion:
+                enabled: false
+            sections:
+                template: 'shop/product/show/sections.html.twig'
+                priority: 0
+            alternatives:
+                template: 'shop/product/show/alternatives.html.twig'
+                priority: -10
+            similar:
+                template: 'shop/product/show/similar.html.twig'
+                priority: -15
+            questions:
+                template: 'shop/product/show/questions.html.twig'
+                priority: -20
+            reviews:
+                template: 'shop/product/show/reviews.html.twig'
+                priority: -30
+
+        'sylius_shop.product.show.content.info.overview.reviews':
+            list:
+                component: 'sylius_shop:product_review:list'
+                props:
+                    product: '@=_context.product'
+                    count: 3
+                    template: '@SyliusShop/shared/product_review/list.html.twig'
+                priority: 0
+
+        'sylius_shop.product.show.content.info.summary.prices':
+            net_price:
+                template: 'shop/product/show/net_price.html.twig'
+                priority: 50
+            deposit:
+                template: 'shop/product/show/deposit.html.twig'
+                priority: 40
+
+
+        # --- Koszyk ---
+        'sylius_shop.cart.index.content.form.sections.general#right':
+            trust:
+                template: 'shop/cart/trust.html.twig'
+                priority: -100
+
+        'sylius_shop.cart.index.content':
+            agrosello_save_list_modal:
+                template: 'shop/cart/save_list_modal.html.twig'
+                priority: -300
+            suggested_products:
+                props:
+                    limit: 5
+
+        # --- Admin: pola czesci (numery, zamienniki, wymiary, dostawca) ---
+        'sylius_admin.product.create.content.form.side_navigation':
+            agrosello_parts:
+                template: 'admin/product/side_navigation_parts.html.twig'
+                priority: 450
+        'sylius_admin.product.update.content.form.side_navigation':
+            agrosello_parts:
+                template: 'admin/product/side_navigation_parts.html.twig'
+                priority: 450
+        'sylius_admin.product.create.content.form.sections':
+            agrosello_parts:
+                template: 'admin/product/section_parts.html.twig'
+                priority: 450
+        'sylius_admin.product.update.content.form.sections':
+            agrosello_parts:
+                template: 'admin/product/section_parts.html.twig'
+                priority: 450
+        'sylius_admin.product_variant.create.content.form.sections':
+            agrosello_supplier:
+                template: 'admin/product_variant/supplier.html.twig'
+                priority: 350
+        'sylius_admin.product_variant.update.content.form.sections':
+            agrosello_supplier:
+                template: 'admin/product_variant/supplier.html.twig'
+                priority: 350
+
+        # --- Kaucja, listy zakupowe, ponowne zamowienie, pasek kontaktu ---
+        'sylius_shop.cart.index.content.form.sections.general.summary':
+            agrosello_deposit:
+                template: 'shop/cart/deposit.html.twig'
+                priority: 150
+            agrosello_save_list:
+                template: 'shop/cart/save_list.html.twig'
+                priority: -50
+        'sylius_shop.shared.order.show.summary.table_summary':
+            agrosello_deposit:
+                template: 'shop/order/deposit_row.html.twig'
+                priority: 150
+        'sylius_shop.checkout.common.sidebar.summary.total':
+            agrosello_deposit:
+                template: 'shop/order/deposit_sidebar.html.twig'
+                priority: 50
+        'sylius_shop.account.order.show.content.main.header.buttons':
+            agrosello_reorder:
+                template: 'shop/order/reorder_button.html.twig'
+                priority: 10
+        'sylius_shop.base.footer':
+            agrosello_mobile_call:
+                template: 'shop/layout/mobile_call.html.twig'
+                priority: 100
+
+        # --- Admin: B2B klienta i rabat grupy ---
+        'sylius_admin.customer.create.content.form.sections#right':
+            agrosello_b2b:
+                template: 'admin/customer/b2b.html.twig'
+                priority: -10
+        'sylius_admin.customer.update.content.form.sections#right':
+            agrosello_b2b:
+                template: 'admin/customer/b2b.html.twig'
+                priority: -10
+        'sylius_admin.customer_group.create.content.form.sections.general':
+            agrosello_pricing:
+                template: 'admin/customer_group/pricing.html.twig'
+                priority: -10
+        'sylius_admin.customer_group.update.content.form.sections.general':
+            agrosello_pricing:
+                template: 'admin/customer_group/pricing.html.twig'
+                priority: -10
+
+        'sylius_shop.product.show.content':
+            agrosello_mobile_bar:
+                template: 'shop/product/show/mobile_bar.html.twig'
+                priority: -200
+            agrosello_structured_data:
+                template: 'shop/product/show/structured_data.html.twig'
+                priority: -210

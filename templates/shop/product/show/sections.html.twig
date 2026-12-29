@@ -1,0 +1,118 @@
+{# Lewa kolumna strony produktu: nawigacja po sekcjach + opis, dane techniczne, numery i dopasowanie.
+   Zamienniki, pytania i opinie dochodza jako kolejne elementy tego samego hooka (overview). #}
+{% set product = hookable_metadata.context.product %}
+{% set locale = sylius.localeCode %}
+{% set numbers = agrosello_part_numbers(product) %}
+{% set catalog_no = agrosello_attribute(product, 'nr_katalogowy') %}
+{% set oem = agrosello_attribute(product, 'nr_oem') %}
+{% set machines = agrosello_fitting_machines(product) %}
+{% set fits = agrosello_fitments(product) is empty ? agrosello_attribute(product, 'pasuje_do') : null %}
+{% set producer = agrosello_attribute(product, 'producent') %}
+{% set places = agrosello_catalog_positions(product) %}
+{% set has_alts = agrosello_alternatives(product)|length > 0 %}
+{% set has_numbers = numbers is not empty or oem or fits or machines is not empty or places is not empty %}
+{% set skip = ['nr_katalogowy', 'nr_oem', 'pasuje_do', 'producent'] %}
+{% set attributes = product.getAttributesByLocale(locale, app.request.defaultLocale, sylius_base_locale)|sylius_sort_by('attribute.position')|filter(a => a.attribute.code not in skip) %}
+{% set fmt = { d: 'Średnica wewnętrzna (d)', D: 'Średnica zewnętrzna (D)', B: 'Szerokość / grubość (B)', L: 'Długość (L)' } %}
+{% import _self as h %}
+
+<nav class="as-ptabs" aria-label="Sekcje produktu" data-as-ptabs>
+    <ul>
+        <li><a href="#opis">Opis</a></li>
+        <li><a href="#dane">Dane techniczne</a></li>
+        {% if has_numbers %}<li><a href="#numery">Numery i dopasowanie</a></li>{% endif %}
+        {% if has_alts %}<li><a href="#zamienniki">Zamienniki</a></li>{% endif %}
+        {% if agrosello_similar(product) is not empty %}<li><a href="#podobne">Podobne</a></li>{% endif %}
+        <li><a href="#pytania">Pytania</a></li>
+        <li><a href="#opinie">Opinie</a></li>
+    </ul>
+</nav>
+
+<section class="as-psec" id="opis" aria-labelledby="opis-t">
+    <h2 class="as-psec__title" id="opis-t">Opis</h2>
+    {% if product.description is not empty %}
+        <div class="as-psec__prose" {{ sylius_test_html_attribute('product-details') }}>{{ product.description|nl2br }}</div>
+    {% else %}
+        <p class="as-psec__empty">Nie mamy jeszcze opisu tej części. Sprawdź numery i dane techniczne poniżej albo <a href="#pytania">zapytaj</a> – odpowiemy zwykle w ciągu dnia roboczego.</p>
+    {% endif %}
+</section>
+
+<section class="as-psec" id="dane" aria-labelledby="dane-t">
+    <h2 class="as-psec__title" id="dane-t">Dane techniczne</h2>
+    <table class="as-spec" {{ sylius_test_html_attribute('product-attributes') }}>
+        <tbody>
+            {% if product.partQuality %}<tr><th scope="row">Jakość</th><td><span class="as-quality as-quality--{{ product.partQuality }}">{{ product.partQualityLabel }}</span></td></tr>{% endif %}
+            {% if producer %}<tr><th scope="row">Producent</th><td>{{ producer }}</td></tr>{% endif %}
+            {% if catalog_no %}<tr><th scope="row">Nr katalogowy</th><td class="as-mono">{{ catalog_no }}</td></tr>{% endif %}
+            <tr><th scope="row">Kod w sklepie</th><td class="as-mono">{{ product.code }}</td></tr>
+            {% if product.dimInner %}<tr><th scope="row">{{ fmt.d }}</th><td>{{ h.mm(product.dimInner) }}</td></tr>{% endif %}
+            {% if product.dimOuter %}<tr><th scope="row">{{ fmt.D }}</th><td>{{ h.mm(product.dimOuter) }}</td></tr>{% endif %}
+            {% if product.dimWidth %}<tr><th scope="row">{{ fmt.B }}</th><td>{{ h.mm(product.dimWidth) }}</td></tr>{% endif %}
+            {% if product.dimLength %}<tr><th scope="row">{{ fmt.L }}</th><td>{{ h.mm(product.dimLength) }}</td></tr>{% endif %}
+            {% for attribute_value in attributes %}
+                <tr>
+                    <th scope="row" {{ sylius_test_html_attribute('product-attribute-name', attribute_value.name) }}>{{ attribute_value.name }}</th>
+                    <td {{ sylius_test_html_attribute('product-attribute-value', attribute_value.name) }}>
+                        {% include ['@SyliusAttribute/Types/' ~ attribute_value.type ~ '.html.twig', '@SyliusAttribute/Types/default.html.twig'] with { attribute: attribute_value, locale: locale, fallbackLocale: app.request.defaultLocale } %}
+                    </td>
+                </tr>
+            {% endfor %}
+            {% if product.coreDeposit %}
+                {% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+                <tr><th scope="row">Kaucja zwrotna</th><td>{{ money.convertAndFormat(product.coreDeposit) }} <small class="text-body-secondary">– zwrot po odesłaniu zużytej części</small></td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+    {% if product.hasDimensions %}
+        <p class="as-psec__hint">{{ ux_icon('tabler:ruler-measure') }} Szukasz czegoś o podobnych wymiarach? <a href="{{ path('app_shop_dimension_search', { wd: product.dimInner, wD: product.dimOuter, wB: product.dimWidth, wL: product.dimLength }|filter(v => v)) }}">Pokaż części o tych wymiarach</a></p>
+    {% endif %}
+</section>
+
+{% if has_numbers %}
+    <section class="as-psec" id="numery" aria-labelledby="numery-t">
+        <h2 class="as-psec__title" id="numery-t">Numery i dopasowanie</h2>
+        <p class="as-psec__lead">Porównaj z numerem na starej części lub w katalogu producenta – spacje i myślniki nie mają znaczenia.</p>
+        <div class="as-nums">
+            {% if catalog_no %}{{ h.numgroup('Nr katalogowy', [{ number: catalog_no, brand: null }]) }}{% endif %}
+            {% for label, list in numbers %}{{ h.numgroup(label, list) }}{% endfor %}
+            {% if numbers is empty and oem %}{{ h.numgroup('Numery zamienne / OEM', oem|split(',')|map(n => { number: n|trim, brand: null })) }}{% endif %}
+        </div>
+        {% if machines is not empty %}
+            <h3 class="as-psec__sub">Pasuje do maszyn</h3>
+            <ul class="as-machfit" role="list">
+                {% for m in machines|sort((a, b) => (a.fit.state == 'not') <=> (b.fit.state == 'not')) %}
+                    <li class="{{ m.fit.state == 'not' ? 'is-not' }}">
+                        {{ ux_icon(m.fit.state == 'not' ? 'tabler:circle-x' : 'tabler:circle-check', { class: 'icon' }) }}
+                        <a href="{{ path('app_shop_finder_machine', { slug: m.variant.slug }) }}">{{ m.variant.fullName }}</a>
+                        <span>{% if m.variant.engine %}{{ m.variant.engine.fullName }}, {{ m.variant.engine.cylindersLabel }}{% endif %}{% if m.fit.fitment.hasYearLimit %} · {{ m.fit.fitment.yearsLabel }}{% endif %}</span>
+                        {% if m.fit.state == 'not' %}<small>Nie pasuje. {{ m.fit.fitment.note }}</small>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if fits %}
+            <h3 class="as-psec__sub">Pasuje do maszyn</h3>
+            <div class="as-fits as-fits--plain">{% for item in fits|split(',') %}<span class="as-fits__chip">{{ item|trim }}</span>{% endfor %}</div>
+        {% endif %}
+        {% if places is not empty %}
+            <h3 class="as-psec__sub">Na rysunkach w katalogach</h3>
+            {% include 'shop/product/show/catalogs.html.twig' %}
+        {% endif %}
+    </section>
+{% endif %}
+
+{% macro mm(v) %}{{ v == v|round ? v|number_format(0, ',', ' ') : v|number_format(1, ',', ' ') }} mm{% endmacro %}
+
+{% macro numgroup(label, list) %}
+    <div class="as-nums__group">
+        <span class="as-nums__label">{{ label }}</span>
+        <ul class="as-nums__list" role="list">
+            {% for n in list %}
+                <li>
+                    <span class="as-mono">{{ n.number }}</span>{% if n.brand %} <small>{{ n.brand }}</small>{% endif %}
+                    <button type="button" class="as-copy" data-as-copy="{{ n.number }}" aria-label="Kopiuj numer {{ n.number }}" title="Kopiuj numer">{{ ux_icon('tabler:copy') }}<span class="as-copy__done" aria-hidden="true">Skopiowano</span></button>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endmacro %}

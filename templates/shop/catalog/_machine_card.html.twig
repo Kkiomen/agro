@@ -1,0 +1,27 @@
+{% set assemblies = machine.enabledAssemblies %}
+{% set count = assemblies|length %}
+{% if count > 0 %}
+    <a class="as-mcard" href="{{ path('app_shop_catalog_machine', { machineSlug: machine.slug }) }}" data-as-filter-item data-text="{{ (machine.name ~ ' ' ~ machine.brand ~ ' ' ~ machine.subtitle)|lower }}">
+        <span class="as-mcard__badge{{ machine.badge|length > 4 ? ' as-mcard__badge--long' }}" aria-hidden="true">{{ machine.badge }}</span>
+        <span class="as-mcard__body">
+            <span class="as-mcard__brand">{{ machine.brand }}</span>
+            <span class="as-mcard__name">{{ machine.name }}</span>
+            {% if machine.subtitle %}<span class="as-mcard__sub">{{ machine.subtitle }}</span>{% endif %}
+            <span class="as-mcard__meta">
+                {{ ux_icon('tabler:stack-2') }} {{ count }} {{ count == 1 ? 'zespół' : (count % 10 in [2, 3, 4] and count % 100 not in [12, 13, 14] ? 'zespoły' : 'zespołów') }}
+                · {{ machine.partsCount }} pozycji
+            </span>
+        </span>
+        <span class="as-mcard__go" aria-hidden="true">{{ ux_icon('tabler:arrow-right') }}</span>
+    </a>
+{% else %}
+    <div class="as-mcard as-mcard--soon" data-as-filter-item data-text="{{ (machine.name ~ ' ' ~ machine.brand ~ ' ' ~ machine.subtitle)|lower }}">
+        <span class="as-mcard__badge{{ machine.badge|length > 4 ? ' as-mcard__badge--long' }}" aria-hidden="true">{{ machine.badge }}</span>
+        <span class="as-mcard__body">
+            <span class="as-mcard__brand">{{ machine.brand }}</span>
+            <span class="as-mcard__name">{{ machine.name }}</span>
+            <span class="as-mcard__soon">{{ ux_icon('tabler:clock') }} Katalog w przygotowaniu</span>
+            <a class="as-mcard__ask" href="{{ path('app_shop_catalog_machine', { machineSlug: machine.slug }) }}">Zapytaj o część do tej maszyny</a>
+        </span>
+    </div>
+{% endif %}

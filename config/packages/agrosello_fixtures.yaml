@@ -1,0 +1,418 @@
+# Startowa konfiguracja sklepu AgroSello.
+# Ladowanie (czysci baze!):  php -d memory_limit=-1 bin/console sylius:fixtures:load agrosello -n
+# Produkty z kodem DEMO-* sa tylko do podgladu wygladu - znikna przy imporcie prawdziwych danych.
+
+sylius_fixtures:
+    suites:
+        agrosello:
+            listeners:
+                orm_purger: ~
+                images_purger: ~
+                logger: ~
+
+            fixtures:
+                locale:
+                    options:
+                        locales: ['pl_PL']
+
+                currency:
+                    options:
+                        currencies: ['PLN']
+
+                geographical:
+                    options:
+                        countries: ['PL']
+                        zones:
+                            PL:
+                                name: 'Polska'
+                                countries: ['PL']
+
+                menu_taxon:
+                    name: taxon
+                    options:
+                        custom:
+                            kategorie:
+                                code: 'kategorie'
+                                name: 'Kategorie'
+                                slug: 'kategorie'
+                                children:
+                                    -   code: 'ciagniki'
+                                        name: 'Części do ciągników'
+                                        description: 'Części zamienne do ciągników MTZ, Ursus, T-25, Zetor, Pronar i maszyn zachodnich: silnik, układ napędowy, hydraulika i kabina.'
+                                        slug: 'czesci-do-ciagnikow'
+                                        children:
+                                            - { code: 'ciagniki_mtz', name: 'MTZ / Belarus', description: ' ' }
+                                            - { code: 'ciagniki_ursus_c330', name: 'Ursus C-330 / C-360', description: ' ' }
+                                            - { code: 'ciagniki_ursus_mf', name: 'Ursus MF 3P / 4P', description: ' ' }
+                                            - { code: 'ciagniki_t25', name: 'T-25 / Władimirec', description: ' ' }
+                                            - { code: 'ciagniki_zetor', name: 'Zetor', description: ' ' }
+                                            - { code: 'ciagniki_pronar', name: 'Pronar', description: ' ' }
+                                            - { code: 'ciagniki_zachodnie', name: 'Ciągniki zachodnie', description: ' ' }
+                                            - { code: 'ciagniki_siedzenia', name: 'Siedzenia i kabiny', description: ' ' }
+                                    -   code: 'maszyny'
+                                        name: 'Części do maszyn rolniczych'
+                                        description: 'Części do pras, kosiarek, pługów, siewników, rozrzutników, opryskiwaczy, ładowaczy i kombajnów.'
+                                        slug: 'czesci-do-maszyn'
+                                        children:
+                                            - { code: 'maszyny_prasy', name: 'Prasy i owijarki', description: ' ' }
+                                            - { code: 'maszyny_kosiarki', name: 'Kosiarki', description: ' ' }
+                                            - { code: 'maszyny_plugi', name: 'Pługi', description: ' ' }
+                                            - { code: 'maszyny_siewniki', name: 'Siewniki', description: ' ' }
+                                            - { code: 'maszyny_rozrzutniki', name: 'Rozrzutniki i rozsiewacze', description: ' ' }
+                                            - { code: 'maszyny_opryskiwacze', name: 'Opryskiwacze', description: ' ' }
+                                            - { code: 'maszyny_glebogryzarki', name: 'Glebogryzarki i brony', description: ' ' }
+                                            - { code: 'maszyny_ladowacze', name: 'Ładowacze czołowe', description: ' ' }
+                                            - { code: 'maszyny_kombajny', name: 'Kombajny', description: ' ' }
+                                    -   code: 'hydraulika'
+                                        name: 'Hydraulika siłowa'
+                                        description: 'Węże, siłowniki, pompy, rozdzielacze i szybkozłącza do ciągników i maszyn rolniczych.'
+                                        slug: 'hydraulika'
+                                        children:
+                                            - { code: 'hydraulika_weze', name: 'Węże hydrauliczne', description: ' ' }
+                                            - { code: 'hydraulika_silowniki', name: 'Siłowniki', description: ' ' }
+                                            - { code: 'hydraulika_pompy', name: 'Pompy hydrauliczne', description: ' ' }
+                                            - { code: 'hydraulika_rozdzielacze', name: 'Rozdzielacze i zawory', description: ' ' }
+                                            - { code: 'hydraulika_szybkozlacza', name: 'Szybkozłącza i złączki', description: ' ' }
+                                    -   code: 'naped'
+                                        name: 'Napęd i łożyska'
+                                        description: 'Wały przegubowe, łożyska, paski klinowe, koła pasowe i łańcuchy.'
+                                        slug: 'naped-i-lozyska'
+                                        children:
+                                            - { code: 'naped_waly', name: 'Wały przegubowe', description: ' ' }
+                                            - { code: 'naped_lozyska', name: 'Łożyska', description: ' ' }
+                                            - { code: 'naped_paski', name: 'Paski klinowe', description: ' ' }
+                                            - { code: 'naped_kola', name: 'Koła pasowe', description: ' ' }
+                                            - { code: 'naped_lancuchy', name: 'Łańcuchy i linki', description: ' ' }
+                                    -   code: 'uszczelnienia'
+                                        name: 'Uszczelnienia i złączne'
+                                        description: 'Oringi, simmeringi, segery, wpusty oraz śruby i nakrętki.'
+                                        slug: 'uszczelnienia'
+                                        children:
+                                            - { code: 'uszczelnienia_oringi', name: 'Oringi', description: ' ' }
+                                            - { code: 'uszczelnienia_simmeringi', name: 'Simmeringi', description: ' ' }
+                                            - { code: 'uszczelnienia_segery', name: 'Segery i wpusty', description: ' ' }
+                                            - { code: 'uszczelnienia_sruby', name: 'Śruby i nakrętki', description: ' ' }
+                                    -   code: 'elektryka'
+                                        name: 'Elektryka i oświetlenie'
+                                        description: 'Akumulatory, oświetlenie robocze, rozruszniki, alternatory, przewody i wtyczki.'
+                                        slug: 'elektryka'
+                                        children:
+                                            - { code: 'elektryka_akumulatory', name: 'Akumulatory', description: ' ' }
+                                            - { code: 'elektryka_oswietlenie', name: 'Oświetlenie', description: ' ' }
+                                            - { code: 'elektryka_rozruch', name: 'Rozruszniki i alternatory', description: ' ' }
+                                            - { code: 'elektryka_przewody', name: 'Przewody i wtyczki', description: ' ' }
+                                    -   code: 'filtry'
+                                        name: 'Filtry'
+                                        description: 'Filtry oleju, paliwa, powietrza i hydrauliczne na okresowy przegląd maszyn.'
+                                        slug: 'filtry'
+                                        children:
+                                            - { code: 'filtry_oleju', name: 'Filtry oleju', description: ' ' }
+                                            - { code: 'filtry_paliwa', name: 'Filtry paliwa', description: ' ' }
+                                            - { code: 'filtry_powietrza', name: 'Filtry powietrza', description: ' ' }
+                                            - { code: 'filtry_hydrauliczne', name: 'Filtry hydrauliczne', description: ' ' }
+                                    -   code: 'oleje'
+                                        name: 'Oleje, smary i chemia'
+                                        description: 'Oleje silnikowe i przekładniowe, smary, chemia warsztatowa oraz farby.'
+                                        slug: 'oleje-smary-chemia'
+                                        children:
+                                            - { code: 'oleje_silnikowe', name: 'Oleje silnikowe', description: ' ' }
+                                            - { code: 'oleje_hydrauliczne', name: 'Oleje hydrauliczne i przekładniowe', description: ' ' }
+                                            - { code: 'oleje_smary', name: 'Smary', description: ' ' }
+                                            - { code: 'oleje_chemia', name: 'Chemia warsztatowa', description: ' ' }
+                                            - { code: 'oleje_farby', name: 'Farby i lakiery', description: ' ' }
+                                    -   code: 'opony'
+                                        name: 'Opony i koła'
+                                        description: 'Opony, dętki i felgi do ciągników, przyczep i maszyn.'
+                                        slug: 'opony-i-kola'
+                                        children:
+                                            - { code: 'opony_opony', name: 'Opony', description: ' ' }
+                                            - { code: 'opony_detki', name: 'Dętki', description: ' ' }
+                                            - { code: 'opony_felgi', name: 'Felgi', description: ' ' }
+                                    -   code: 'narzedzia'
+                                        name: 'Narzędzia i warsztat'
+                                        description: 'Elektronarzędzia, narzędzia ręczne, spawalnictwo i pneumatyka do warsztatu.'
+                                        slug: 'narzedzia'
+                                        children:
+                                            - { code: 'narzedzia_elektro', name: 'Elektronarzędzia', description: ' ' }
+                                            - { code: 'narzedzia_reczne', name: 'Narzędzia ręczne', description: ' ' }
+                                            - { code: 'narzedzia_spawanie', name: 'Spawalnictwo', description: ' ' }
+                                            - { code: 'narzedzia_pneumatyka', name: 'Pneumatyka', description: ' ' }
+                                    -   code: 'ogrod'
+                                        name: 'Ogród i las'
+                                        description: 'Pilarki i części, kosy, podkaszarki oraz maszyny ogrodnicze.'
+                                        slug: 'ogrod-i-las'
+                                        children:
+                                            - { code: 'ogrod_pilarki', name: 'Pilarki i części', description: ' ' }
+                                            - { code: 'ogrod_kosy', name: 'Kosy i podkaszarki', description: ' ' }
+                                            - { code: 'ogrod_maszyny', name: 'Maszyny ogrodnicze', description: ' ' }
+                                    -   code: 'bhp'
+                                        name: 'Odzież robocza i BHP'
+                                        description: 'Odzież robocza, obuwie, rękawice i akcesoria BHP.'
+                                        slug: 'odziez-i-bhp'
+                                        children:
+                                            - { code: 'bhp_odziez', name: 'Odzież robocza', description: ' ' }
+                                            - { code: 'bhp_obuwie', name: 'Obuwie', description: ' ' }
+                                            - { code: 'bhp_rekawice', name: 'Rękawice i akcesoria', description: ' ' }
+
+                channel:
+                    options:
+                        custom:
+                            agrosello:
+                                name: 'AgroSello'
+                                code: 'AGROSELLO'
+                                locales: ['pl_PL']
+                                default_locale: 'pl_PL'
+                                currencies: ['PLN']
+                                base_currency: 'PLN'
+                                default_tax_zone: 'PL'
+                                enabled: true
+                                hostname: '%env(resolve:SYLIUS_FIXTURES_HOSTNAME)%'
+                                menu_taxon: 'kategorie'
+                                contact_phone_number: '+48 000 000 000'
+                                contact_email: 'sklep@agrosello.pl'
+                                shop_billing_data:
+                                    company: 'AgroSello (dane do uzupełnienia)'
+                                    tax_id: '0000000000'
+                                    country_code: 'PL'
+                                    street: 'ul. Przykładowa 1'
+                                    city: 'Miasto'
+                                    postcode: '00-000'
+
+                tax_category:
+                    options:
+                        custom:
+                            vat23: { code: 'vat23', name: 'VAT 23%' }
+
+                tax_rate:
+                    options:
+                        custom:
+                            vat23:
+                                code: 'vat23_pl'
+                                name: 'VAT 23%'
+                                zone: 'PL'
+                                category: 'vat23'
+                                amount: 0.23
+                                included_in_price: true
+
+                payment_method:
+                    options:
+                        custom:
+                            bank_transfer:
+                                code: 'bank_transfer'
+                                name: 'Przelew tradycyjny'
+                                instructions: 'Dane do przelewu otrzymasz w e-mailu z potwierdzeniem zamówienia.'
+                                channels: ['AGROSELLO']
+                                enabled: true
+                            cash_on_delivery:
+                                code: 'cash_on_delivery'
+                                name: 'Płatność przy odbiorze'
+                                channels: ['AGROSELLO']
+                                enabled: true
+
+                shipping_method:
+                    options:
+                        custom:
+                            kurier:
+                                code: 'kurier'
+                                name: 'Kurier'
+                                zone: 'PL'
+                                enabled: true
+                                channels: ['AGROSELLO']
+                                calculator:
+                                    type: 'flat_rate'
+                                    configuration: { AGROSELLO: { amount: 1999 } }
+                            paleta:
+                                code: 'paleta'
+                                name: 'Przesyłka paletowa'
+                                zone: 'PL'
+                                enabled: true
+                                channels: ['AGROSELLO']
+                                calculator:
+                                    type: 'flat_rate'
+                                    configuration: { AGROSELLO: { amount: 14900 } }
+                            odbior:
+                                code: 'odbior_osobisty'
+                                name: 'Odbiór osobisty'
+                                zone: 'PL'
+                                enabled: true
+                                channels: ['AGROSELLO']
+                                calculator:
+                                    type: 'flat_rate'
+                                    configuration: { AGROSELLO: { amount: 0 } }
+
+                customer_group:
+                    options:
+                        custom:
+                            detal: { code: 'detal', name: 'Klient detaliczny' }
+                            firma: { code: 'firma', name: 'Firma / gospodarstwo' }
+                            hurt: { code: 'hurt', name: 'Hurt' }
+
+                admin_user:
+                    name: 'admin_user'
+                    options:
+                        custom:
+                            -   email: 'admin@agrosello.pl'
+                                username: 'sylius'
+                                password: 'sylius'
+                                enabled: true
+                                locale_code: 'pl_PL'
+                                first_name: 'Admin'
+                                last_name: 'AgroSello'
+
+                product_attribute:
+                    options:
+                        custom:
+                            - { code: 'nr_katalogowy', name: 'Nr katalogowy', type: 'text', translatable: false }
+                            - { code: 'nr_oem', name: 'Numery zamienne / OEM', type: 'text', translatable: false }
+                            - { code: 'pasuje_do', name: 'Pasuje do', type: 'text', translatable: false }
+                            - { code: 'producent', name: 'Producent', type: 'text', translatable: false }
+                            - { code: 'waga', name: 'Waga', type: 'text', translatable: false }
+                            - { code: 'wymiary', name: 'Wymiary', type: 'text', translatable: false }
+
+                product:
+                    options:
+                        custom:
+                            - name: 'Pompa wodna MTZ 80/82 (DEMO)'
+                              code: 'DEMO-001'
+                              main_taxon: 'ciagniki_mtz'
+                              taxons: ['ciagniki', 'ciagniki_mtz']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Kompletna pompa wody z kołem pasowym, do silników D-240 / D-243.'
+                              description: 'Produkt demonstracyjny. Pompa wodna do ciągników MTZ 80/82 z silnikami D-240, D-243. Korpus żeliwny, łożyskowanie dwurzędowe.'
+                              product_attributes: { nr_katalogowy: '240-1307010-A', nr_oem: '240-1307010, 240-1307010-A1', pasuje_do: 'MTZ 80, MTZ 82, MTZ 820', producent: 'Demo Parts', waga: '6,2 kg' }
+                            - name: 'Filtr oleju silnika C-360 (DEMO)'
+                              code: 'DEMO-002'
+                              main_taxon: 'filtry_oleju'
+                              taxons: ['filtry', 'filtry_oleju', 'ciagniki_ursus_c330']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Wkład filtra oleju silnika, wymiana co 250 mth.'
+                              description: 'Produkt demonstracyjny. Filtr oleju do silników S-4003 / S-4002.'
+                              product_attributes: { nr_katalogowy: 'FO-360-D', nr_oem: '50-110-111', pasuje_do: 'Ursus C-360, C-355', producent: 'Demo Filters', waga: '0,4 kg' }
+                            - name: 'Siłownik hydrauliczny 50/32 skok 200 mm (DEMO)'
+                              code: 'DEMO-003'
+                              main_taxon: 'hydraulika_silowniki'
+                              taxons: ['hydraulika', 'hydraulika_silowniki']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Siłownik dwustronnego działania, ucha fi 25.'
+                              description: 'Produkt demonstracyjny. Siłownik dwustronnego działania, ciśnienie robocze 20 MPa.'
+                              product_attributes: { nr_katalogowy: 'CJ2F-50/32x200', pasuje_do: 'Uniwersalny', producent: 'Demo Hydraulics', waga: '7,8 kg', wymiary: 'skok 200 mm, długość zamknięta 405 mm' }
+                            - name: 'Wąż hydrauliczny 2SN DN10 L-1000 M18x1,5 (DEMO)'
+                              code: 'DEMO-004'
+                              main_taxon: 'hydraulika_weze'
+                              taxons: ['hydraulika', 'hydraulika_weze']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Zakuty przewód wysokociśnieniowy, końcówki proste.'
+                              description: 'Produkt demonstracyjny. Przewód 2SN, ciśnienie robocze 330 bar.'
+                              product_attributes: { nr_katalogowy: '2SN10-1000-M18', pasuje_do: 'Uniwersalny', producent: 'Demo Hydraulics', waga: '0,9 kg', wymiary: 'DN10, długość 1000 mm' }
+                            - name: 'Wał przegubowy 1010 mm 540 obr/min (DEMO)'
+                              code: 'DEMO-005'
+                              main_taxon: 'naped_waly'
+                              taxons: ['naped', 'naped_waly']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Wał z osłoną, końcówki 1 3/8" z 6 wypustami.'
+                              description: 'Produkt demonstracyjny. Wał przegubowo-teleskopowy do maszyn zawieszanych.'
+                              product_attributes: { nr_katalogowy: 'WPT-1010-540', pasuje_do: 'Kosiarki, glebogryzarki, rozsiewacze', producent: 'Demo Drive', waga: '14 kg', wymiary: 'długość zsunięta 1010 mm' }
+                            - name: 'Łożysko kulkowe 6206 2RS (DEMO)'
+                              code: 'DEMO-006'
+                              main_taxon: 'naped_lozyska'
+                              taxons: ['naped', 'naped_lozyska']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Łożysko jednorzędowe, uszczelnione obustronnie.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: '6206-2RS', nr_oem: '180206', pasuje_do: 'Uniwersalne', producent: 'Demo Bearings', waga: '0,2 kg', wymiary: '30 x 62 x 16 mm' }
+                            - name: 'Pasek klinowy 17x1600 (DEMO)'
+                              code: 'DEMO-007'
+                              main_taxon: 'naped_paski'
+                              taxons: ['naped', 'naped_paski', 'maszyny_kombajny']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Pasek klinowy klasyczny, profil B.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'B-1600', pasuje_do: 'Bizon Z-056, kosiarki rotacyjne', producent: 'Demo Belts', waga: '0,3 kg', wymiary: '17 x 1600 Li' }
+                            - name: 'Lampa robocza LED 48W prostokątna (DEMO)'
+                              code: 'DEMO-008'
+                              main_taxon: 'elektryka_oswietlenie'
+                              taxons: ['elektryka', 'elektryka_oswietlenie']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Halogen roboczy 12/24 V, 16 diod, IP67.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'LED-48-R', pasuje_do: 'Ciągniki, kombajny, ładowarki', producent: 'Demo Light', waga: '0,8 kg' }
+                            - name: 'Akumulator 12V 140Ah 800A (DEMO)'
+                              code: 'DEMO-009'
+                              main_taxon: 'elektryka_akumulatory'
+                              taxons: ['elektryka', 'elektryka_akumulatory']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Akumulator rozruchowy do ciągników i maszyn.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'AKU-140-800', pasuje_do: 'MTZ, Zetor, Ursus', producent: 'Demo Power', waga: '32 kg', wymiary: '513 x 189 x 223 mm' }
+                            - name: 'Olej hydrauliczno-przekładniowy UTTO 20 l (DEMO)'
+                              code: 'DEMO-010'
+                              main_taxon: 'oleje_hydrauliczne'
+                              taxons: ['oleje', 'oleje_hydrauliczne']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Olej uniwersalny do układów hydraulicznych i przekładni.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'UTTO-20', producent: 'Demo Oil', waga: '18 kg' }
+                            - name: 'Nóż kosiarki rotacyjnej lewy (DEMO)'
+                              code: 'DEMO-011'
+                              main_taxon: 'maszyny_kosiarki'
+                              taxons: ['maszyny', 'maszyny_kosiarki']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Nożyk do kosiarek rotacyjnych bębnowych.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'NK-L-107', pasuje_do: 'Kosiarki rotacyjne 1,35 / 1,65 m', producent: 'Demo Blades', waga: '0,15 kg', wymiary: '107 x 48 x 4 mm' }
+                            - name: 'Ząb sprężynowy brony 32x10 (DEMO)'
+                              code: 'DEMO-012'
+                              main_taxon: 'maszyny_glebogryzarki'
+                              taxons: ['maszyny', 'maszyny_glebogryzarki']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Ząb sprężynowy do agregatów uprawowych.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'ZS-32x10', pasuje_do: 'Agregaty uprawowe', producent: 'Demo Parts', waga: '1,1 kg' }
+                            - name: 'Simmering 85x110x12 (DEMO)'
+                              code: 'DEMO-013'
+                              main_taxon: 'uszczelnienia_simmeringi'
+                              taxons: ['uszczelnienia', 'uszczelnienia_simmeringi', 'ciagniki_t25']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Pierścień uszczelniający wału, guma NBR.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'S-85x110x12', pasuje_do: 'T-25, MTZ 80', producent: 'Demo Seals', waga: '0,05 kg', wymiary: '85 x 110 x 12 mm' }
+                            - name: 'Rozrusznik 12V 2,8 kW z reduktorem (DEMO)'
+                              code: 'DEMO-014'
+                              main_taxon: 'elektryka_rozruch'
+                              taxons: ['elektryka', 'elektryka_rozruch', 'ciagniki_mtz']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Rozrusznik z przekładnią planetarną, lżejszy od oryginału.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'RR-12-28', nr_oem: '24.3708-01', pasuje_do: 'MTZ 80/82, T-25', producent: 'Demo Power', waga: '5,4 kg' }
+                            - name: 'Szybkozłącze hydrauliczne ISO-A 1/2" wtyczka (DEMO)'
+                              code: 'DEMO-015'
+                              main_taxon: 'hydraulika_szybkozlacza'
+                              taxons: ['hydraulika', 'hydraulika_szybkozlacza']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Wtyczka szybkozłącza, gwint M22x1,5.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'SZ-ISOA-12-W', pasuje_do: 'Uniwersalne', producent: 'Demo Hydraulics', waga: '0,25 kg' }
+                            - name: 'Rękawice robocze powlekane nitrylem, 12 par (DEMO)'
+                              code: 'DEMO-016'
+                              main_taxon: 'bhp_rekawice'
+                              taxons: ['bhp', 'bhp_rekawice']
+                              channels: ['AGROSELLO']
+                              tax_category: 'vat23'
+                              short_description: 'Rękawice warsztatowe, rozmiar 10.'
+                              description: 'Produkt demonstracyjny.'
+                              product_attributes: { nr_katalogowy: 'RK-NIT-10', producent: 'Demo Safety', waga: '0,9 kg' }

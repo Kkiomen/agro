@@ -1,0 +1,4 @@
+{% set labels = { in_stock: 'Dostępny', low_stock: 'Ostatnie sztuki', supplier: 'U dostawcy', out_of_stock: 'Chwilowo brak' } %}
+<span class="as-stock as-stock--{{ status|replace({'_': '-'}) }}"{% if title is defined and title %} title="{{ title }}"{% endif %}>
+    <span class="as-stock__dot" aria-hidden="true"></span>{{ label is defined and label ? label : labels[status] }}
+</span>

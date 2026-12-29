@@ -1,0 +1,5 @@
+{% set form = hookable_metadata.context.form %}
+<div class="row">
+    <div class="col-md-6">{{ form_row(form.discountPercent) }}</div>
+    <div class="col-md-6 pt-md-4">{{ form_row(form.showNetPrices) }}</div>
+</div>

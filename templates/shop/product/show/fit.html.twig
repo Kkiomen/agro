@@ -1,0 +1,22 @@
+{# Odpowiedz na najwazniejsze pytanie: czy ta czesc pasuje do maszyny klienta. #}
+{% set product = hookable_metadata.context.product %}
+{% set active = agrosello_garage_active() %}
+{% set fit = agrosello_garage_fit(product) %}
+{% set known = agrosello_fitments(product) %}
+{% set place = fit and fit.fitment ? fit.fitment.place : (known is not empty ? known[0].place : null) %}
+{% if known is not empty and known[0].universal %}
+    <div class="as-fit as-fit--info">{{ ux_icon('tabler:info-circle', { class: 'icon' }) }}<span><strong>Część uniwersalna.</strong> Dobierz ją po wymiarach lub numerze, nie po modelu maszyny.</span></div>
+{% elseif active %}
+    {% if fit and fit.state == 'fits' %}
+        <div class="as-fit as-fit--ok">{{ ux_icon('tabler:circle-check', { class: 'icon' }) }}<span><strong>Pasuje do: {{ active.label }}</strong>{% if fit.fitment.note %}<br>{{ fit.fitment.note }}{% endif %}<small>Sprawdził specjalista{% if fit.fitment.decidedAt %}, {{ fit.fitment.decidedAt|date('d.m.Y') }}{% endif %}</small></span> <a href="{{ path('app_shop_finder') }}">Zmień</a></div>
+    {% elseif fit and fit.state == 'not' %}
+        <div class="as-fit as-fit--not">{{ ux_icon('tabler:circle-x', { class: 'icon' }) }}<span><strong>Nie pasuje do: {{ active.label }}</strong><br>{{ fit.fitment.hasYearLimit ? 'Pasuje tylko: ' ~ fit.fitment.yearsLabel ~ '.' : fit.fitment.note }}
+            {% if active.variant %}<br><a href="{{ path('app_shop_finder_system', { slug: active.variant.slug, system: place.system.value }) }}#{{ place.value }}">Pokaż właściwą część</a>{% endif %}</span> <a href="{{ path('app_shop_finder') }}">Zmień</a></div>
+    {% elseif fit and fit.state == 'year_needed' %}
+        <div class="as-fit as-fit--warn">{{ ux_icon('tabler:calendar', { class: 'icon' }) }}<span><strong>Podaj rocznik maszyny.</strong> Do {{ active.label }} ta część pasuje tylko, gdy to {{ fit.fitment.yearsLabel }}.</span> <a href="{{ path('app_shop_garage') }}">Dodaj rocznik</a></div>
+    {% elseif fit %}
+        <div class="as-fit as-fit--warn">{{ ux_icon('tabler:alert-triangle', { class: 'icon' }) }}<span><strong>Nie mamy potwierdzenia, że pasuje do: {{ active.label }}.</strong> <a href="{{ path('app_shop_part_inquiry') }}">Zapytaj specjalistę</a>{% if active.variant and place %} albo <a href="{{ path('app_shop_finder_system', { slug: active.variant.slug, system: place.system.value }) }}">zobacz części, które pasują</a>{% endif %}.</span> <a href="{{ path('app_shop_finder') }}">Zmień</a></div>
+    {% endif %}
+{% elseif known is not empty %}
+    <a class="as-fit as-fit--add" href="{{ path('app_shop_finder') }}">{{ ux_icon('tabler:tractor', { class: 'icon' }) }}<span><strong>Wybierz swoją maszynę</strong> – powiemy, czy ta część pasuje</span></a>
+{% endif %}

@@ -1,0 +1,20 @@
+{% set resources = hookable_metadata.context.resources %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+
+{% if resources.data|length > 0 %}
+    <div class="products-grid as-grid as-grid--listing" {{ sylius_test_html_attribute('products') }}>
+        {% for product in resources.data %}
+            {{ component('sylius_shop:product:card', { product: product, template: hookable_metadata.configuration.product_template|default('@SyliusShop/product/common/card.html.twig'), hookableMetadata: hookable_metadata }) }}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="as-empty">
+        {{ ux_icon('tabler:package', { class: 'as-empty__icon' }) }}
+        <h2 class="h5">Brak produktów do wyświetlenia</h2>
+        <p>Spróbuj innej frazy albo skorzystaj z wyszukiwarki całego sklepu. Możesz też zapytać nas o konkretną część.</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a class="btn btn-outline-primary as-btn-pill" href="{{ path('app_shop_product_search') }}">Szukaj w całym sklepie</a>
+            {% if phone %}<a class="btn btn-primary as-btn-pill" href="tel:{{ phone|replace({' ': ''}) }}">{{ ux_icon('tabler:phone') }} Zapytaj o część</a>{% endif %}
+        </div>
+    </div>
+{% endif %}

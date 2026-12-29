@@ -1,0 +1,11 @@
+<section class="container as-clientlists-wrap" aria-labelledby="as-clientlists-title">
+    <div class="as-clientlists">
+        <div>
+            <span class="as-pill-tag">Dla mechaników i warsztatów</span>
+            <h2 id="as-clientlists-title" class="as-clientlists__title">Osobna lista zakupowa dla każdego klienta i jego auta</h2>
+            <p class="as-clientlists__text">Zapisz, co jest potrzebne do ciągnika Nowaka, a co do Zetora Zielińskiego. Gdy klient da zielone światło, całą listę wrzucasz do koszyka jednym kliknięciem.</p>
+            <a class="btn btn-primary btn-lg as-btn-pill" href="{{ path('app_shop_lists') }}">{{ ux_icon('tabler:clipboard-list') }} {{ app.user ? 'Moje listy zakupowe' : 'Zobacz, jak to działa' }}</a>
+        </div>
+        {% include 'shop/lists/_example.html.twig' %}
+    </div>
+</section>

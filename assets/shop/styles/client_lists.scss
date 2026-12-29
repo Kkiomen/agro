@@ -1,0 +1,187 @@
+// Listy czesci dla klientow warsztatu: naglowek, strona glowna, produkt, koszyk, konto. Ladowane po agrosello.scss.
+$green-50: #f1f7ec;
+$green-100: #e2f0d9;
+$green-600: #4a9a2f;
+$green-700: #3b7d25;
+$green-800: #2f641e;
+$bg: #f3f4f1;
+$line: #e5e7e2;
+$ink: #1d2420;
+$muted: #67716b;
+
+.as-headlists__count { background: $green-600; color: #fff; }
+
+// ---------- Sekcja promujaca (strona glowna i strona list) ----------
+.as-clientlists-wrap { padding-block: 1.5rem; }
+.as-clientlists {
+    display: grid;
+    gap: 2rem;
+    padding: 2rem 1.5rem;
+    border-radius: 1.5rem;
+    background: $green-50;
+    box-shadow: inset 0 0 0 1px $green-100;
+    > * { min-width: 0; }
+    @media (min-width: 992px) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding: 3rem; }
+    &__title { margin-bottom: .75rem; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+    &__text { max-width: 34rem; margin-bottom: 1.5rem; color: $muted; font-size: 1.0625rem; }
+}
+
+.as-listdemo {
+    &__label { margin: 0 0 .5rem; color: $muted; font-size: .8125rem; font-weight: 600; }
+    ul { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: .85rem; padding: .85rem 1rem; border: 1px solid $line; border-radius: .75rem; background: #fff; }
+    &__icon, &__cart { display: grid; flex: none; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; svg { width: 1.3rem; height: 1.3rem; } }
+    &__icon { background: $green-100; color: $green-700; }
+    &__cart { background: $green-600; color: #fff; }
+    &__text { flex: 1 1 auto; min-width: 0; line-height: 1.35; strong, small { display: block; } small { color: $muted; font-size: .875rem; } }
+}
+.as-liststeps { margin-top: 2rem; h2 { margin-bottom: .25rem; font-size: 1.0625rem; font-weight: 800; } @media (min-width: 992px) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+// ---------- Pola listy ----------
+.as-listfields {
+    display: grid;
+    gap: .75rem;
+    > div { min-width: 0; }
+    .form-label { margin-bottom: .25rem; font-size: .8125rem; font-weight: 600; small { color: $muted; font-weight: 400; } }
+    .form-control { min-height: 2.75rem; }
+}
+
+// ---------- Przycisk i panel przy produkcie oraz w koszyku ----------
+.as-addlist__title { margin: 0; font-size: .875rem; font-weight: 700; }
+.as-addlist__lists {
+    display: grid;
+    gap: .4rem;
+    max-height: 15rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        width: 100%;
+        min-height: 2.75rem;
+        padding: .5rem .75rem;
+        border: 0;
+        border-radius: .5rem;
+        background: $bg;
+        color: $ink;
+        font-size: .9375rem;
+        line-height: 1.3;
+        text-align: left;
+        strong, small { display: block; overflow-wrap: anywhere; }
+        small { color: $muted; }
+        svg { flex: none; width: 1.2rem; height: 1.2rem; color: $green-700; }
+        &:hover { background: $green-100; }
+        &:focus-visible { outline: 3px solid rgba($green-600, .5); outline-offset: -3px; }
+    }
+}
+
+// ---------- Konto: listy ----------
+.as-newlist {
+    margin: 1rem 0 1.5rem;
+    > summary { list-style: none; &::-webkit-details-marker { display: none; } }
+    &__form {
+        display: grid;
+        gap: 1rem;
+        margin-top: .75rem;
+        padding: 1.25rem;
+        border-radius: .75rem;
+        background: $green-50;
+        .btn { justify-self: start; }
+    }
+}
+.as-newlist__form .as-listfields, .as-list-card__head .as-listfields { flex: 1 1 auto; @media (min-width: 768px) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.as-listempty { max-width: 34rem; > p { color: $muted; } }
+.as-listgroup { display: flex; align-items: center; gap: .5rem; margin: 1.75rem 0 .75rem; scroll-margin-top: 1rem; font-size: 1.25rem; font-weight: 800; svg { width: 1.4rem; height: 1.4rem; color: $green-600; } }
+.as-list-card { scroll-margin-top: 1rem; }
+
+@media (max-width: 575.98px) {
+    // Wiersz tabeli jako karta: nazwa, a pod nia ilosc, dostepnosc i wartosc.
+    .as-listtable {
+        &, tbody { display: block; }
+        thead { display: none; }
+        tr { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem; padding: .75rem 1rem; border-bottom: 1px solid $line; }
+        td { padding: 0 !important; border: 0; }
+        td:first-child { grid-column: 1 / -1; }
+    }
+    .as-list-card__foot .btn-cta { width: 100%; min-height: 2.75rem; }
+}
+
+// Naglowek w jednym wierszu takze po zalogowaniu: na wezszych ekranach ustepuja napisy, nie koszyk.
+@media (min-width: 992px) {
+    .as-header .row { flex-wrap: nowrap; > .col-lg { min-width: 0; } > .col-auto { white-space: nowrap; } }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .as-header .d-lg-flex > svg + span, .as-header .d-lg-flex > svg + span + small { display: none; }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .as-headlists > .d-lg-block, .as-header [data-bs-target="#offcanvasCart"] > .d-lg-block { display: none !important; }
+}
+
+// ---------- Dodawanie do listy: dyskretne, zeby nie konkurowalo z zakupem ----------
+// Kafelek: sama ikona w rogu zdjecia (pole klikniecia 44 px, widoczne kolko 36 px).
+.as-card { position: relative; }
+.as-card__list {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $muted;
+    &::before { content: ''; position: absolute; inset: .25rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px $line; }
+    svg { position: relative; width: 1.2rem; height: 1.2rem; }
+    &:hover { color: $green-700; &::before { background: $green-50; box-shadow: 0 0 0 1px $green-600; } }
+}
+@media (max-width: 575.98px) { .as-card__list { top: .5rem; right: .5rem; } }
+
+// Strona towaru: ostatni wiersz ramki zakupu.
+.as-listlink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: .4rem;
+    min-height: 2.75rem;
+    padding: 0 .25rem;
+    border: 0;
+    background: none;
+    color: $green-700;
+    font-size: .9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    svg { flex: none; width: 1.15rem; height: 1.15rem; }
+    &:hover { color: $green-800; text-decoration: underline; text-underline-offset: .2em; }
+    &:focus-visible { outline: 3px solid rgba($green-600, .5); outline-offset: 2px; border-radius: .25rem; }
+}
+
+// ---------- Okienko wyboru listy ----------
+.as-listmodal {
+    [hidden] { display: none !important; }
+    .modal-header { align-items: flex-start; }
+    &__product { margin: .15rem 0 0; color: $muted; font-size: .9375rem; }
+    &__pick, &__pick form { display: grid; gap: .75rem; margin: 0; }
+    &__pick { gap: 1.25rem; }
+    &__qty { display: flex; align-items: center; gap: .75rem; label { font-weight: 700; } .form-control { width: 6rem; min-height: 2.75rem; } }
+    &__error { margin: 0; padding: .75rem 1rem; border-radius: .5rem; background: #fdecea; color: #a3241c; font-weight: 600; }
+    &__none { margin: 0; color: $muted; }
+    &__new {
+        padding-top: .5rem;
+        border-top: 1px solid $line;
+        > summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: $green-800; font-weight: 700; list-style: none; cursor: pointer; &::-webkit-details-marker { display: none; } svg { width: 1.2rem; height: 1.2rem; } }
+        > form { padding-top: .5rem; }
+    }
+    &__done { display: grid; gap: .75rem; justify-items: center; text-align: center; outline: 0; > svg { width: 3rem; height: 3rem; color: $green-600; } p { margin: 0 0 .5rem; font-size: 1.0625rem; font-weight: 600; } }
+    .as-btn-pill { justify-content: center; text-align: center; }
+    button:disabled { opacity: .6; }
+    small:empty { display: none; }
+}

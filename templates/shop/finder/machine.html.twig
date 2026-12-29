@@ -1,0 +1,38 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Części do {{ variant.fullName }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Dobierz część', url: path('app_shop_finder') }, { label: variant.fullName }] } %}
+    {% include 'shop/finder/_header.html.twig' %}
+
+    {% include 'shop/finder/_search.html.twig' with { variant: variant } only %}
+
+    {% if systems is empty %}
+        <div class="as-empty">
+            {{ ux_icon('tabler:tractor', { class: 'as-empty__icon' }) }}
+            <h2 class="h5">Do tej maszyny dobieramy części ręcznie</h2>
+            <p>Wyślij zdjęcie lub numer części. Odpowiemy zwykle tego samego dnia roboczego.</p>
+            <a class="btn btn-cta" href="{{ path('app_shop_part_inquiry', { maszyna: variant.fullName }) }}">{{ ux_icon('tabler:camera') }} Wyślij zdjęcie</a>
+        </div>
+    {% else %}
+        <h2 class="as-wizard__title">Wybierz układ</h2>
+        <div class="as-systems">
+            {% for s in systems %}
+                <a class="as-system" href="{{ path('app_shop_finder_system', { slug: variant.slug, system: s.value }) }}">
+                    <span class="as-system__pics" aria-hidden="true">
+                        {% for fitments in parts[s.value]|slice(0, 3) %}{% set img = fitments[0].product.images.first %}{% if img %}<img src="{{ img.path|imagine_filter('sylius_shop_product_small_thumbnail') }}" alt="" loading="lazy">{% endif %}{% endfor %}
+                    </span>
+                    <span class="as-system__name">{{ ux_icon(s.icon, { class: 'icon' }) }} {{ s.label }}</span>
+                    <small>{{ parts[s.value]|map(f => f[0].place.label|lower)|join(', ') }}</small>
+                    <span class="as-system__count">{{ counts[s.value] }}</span>
+                </a>
+            {% endfor %}
+        </div>
+        {% if variant.catalogMachine and variant.catalogMachine.enabledAssemblies is not empty %}
+            <a class="as-morelink" href="{{ path('app_shop_catalog_machine', { machineSlug: variant.catalogMachine.slug }) }}">{{ ux_icon('tabler:book-2', { class: 'icon' }) }} Zobacz rysunki zespołów w katalogu tej maszyny</a>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

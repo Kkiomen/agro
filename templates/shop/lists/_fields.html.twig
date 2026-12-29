@@ -1,0 +1,20 @@
+{# Pola nowej listy. Parametry: uid, name_placeholder (opcjonalnie), list (opcjonalnie - edycja). Podpowiedzi z istniejacych list i garazu. #}
+{% set known = agrosello_customer_lists() %}
+{% set clients = known|map(l => l.clientName)|filter(v => v)|reduce((all, v) => v in all ? all : all|merge([v]), []) %}
+{% set vehicles = known|map(l => l.vehicle)|merge(agrosello_garage()|map(m => m.label|default('')))|filter(v => v)|reduce((all, v) => v in all ? all : all|merge([v]), []) %}
+<div class="as-listfields">
+    <div>
+        <label class="form-label" for="{{ uid }}-client">Klient</label>
+        <input class="form-control" id="{{ uid }}-client" name="client" maxlength="120" autocomplete="off" list="{{ uid }}-clients" placeholder="np. Nowak">
+        <datalist id="{{ uid }}-clients">{% for v in clients %}<option value="{{ v }}">{% endfor %}</datalist>
+    </div>
+    <div>
+        <label class="form-label" for="{{ uid }}-vehicle">Auto / maszyna</label>
+        <input class="form-control" id="{{ uid }}-vehicle" name="vehicle" maxlength="120" autocomplete="off" list="{{ uid }}-vehicles" placeholder="np. MTZ 82, 1995">
+        <datalist id="{{ uid }}-vehicles">{% for v in vehicles %}<option value="{{ v }}">{% endfor %}</datalist>
+    </div>
+    <div>
+        <label class="form-label" for="{{ uid }}-name">Nazwa listy <small>(opcjonalnie)</small></label>
+        <input class="form-control" id="{{ uid }}-name" name="name" maxlength="120" autocomplete="off" placeholder="{{ name_placeholder|default('np. Przegląd 250 h') }}">
+    </div>
+</div>

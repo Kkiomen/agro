@@ -1,0 +1,77 @@
+{% extends 'shop/account/_layout.html.twig' %}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% block title %}Listy zakupowe | {{ parent() }}{% endblock %}
+
+{% block account_content %}
+{% set channel_context = { channel: sylius.channel } %}
+<h1 class="h3 fw-bold mb-1">Listy zakupowe</h1>
+<p class="text-body-secondary">Osobna lista zakupowa dla każdego klienta i jego auta. Dodajesz części przyciskiem przy produkcie, a całą listę wrzucasz do koszyka jednym kliknięciem.</p>
+
+<details class="as-newlist"{{ groups is empty ? ' open' }}>
+    <summary class="btn btn-primary as-btn-pill">{{ ux_icon('tabler:plus') }} Nowa lista zakupowa</summary>
+    <form class="as-newlist__form" method="post" action="{{ path('app_shop_account_list_create') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+        {% include 'shop/lists/_fields.html.twig' with { uid: 'nowa' } only %}
+        <button class="btn btn-primary as-btn-pill" type="submit">Utwórz listę zakupową</button>
+    </form>
+</details>
+
+{% if groups is empty %}
+    <div class="as-listempty">
+        <p>Tak to może wyglądać, gdy dodasz pierwszych klientów:</p>
+        {% include 'shop/lists/_example.html.twig' %}
+    </div>
+{% else %}
+    {% if groups|length > 2 %}
+        <nav class="as-chips" aria-label="Klienci">
+            {% for group in groups %}<a class="as-chips__item" href="#klient-{{ loop.index }}">{{ group.client ?? 'Moje listy' }} ({{ group.lists|length }})</a>{% endfor %}
+        </nav>
+    {% endif %}
+    {% for group in groups %}
+    <h2 class="as-listgroup" id="klient-{{ loop.index }}">{{ ux_icon(group.client ? 'tabler:user' : 'tabler:bookmarks') }} {{ group.client ?? 'Moje listy' }}</h2>
+    {% for list in group.lists %}
+        {% set ns = { total: 0 } %}
+        <form class="as-list-card" id="lista-{{ list.id }}" method="post" action="{{ path('app_shop_account_list_update', { id: list.id }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+            <div class="as-list-card__head">
+                <div class="as-listfields">
+                    <div><label class="form-label" for="ln-{{ list.id }}">Nazwa listy</label><input class="form-control as-list-card__name" id="ln-{{ list.id }}" name="name" value="{{ list.name }}" maxlength="120"></div>
+                    <div><label class="form-label" for="lc-{{ list.id }}">Klient</label><input class="form-control" id="lc-{{ list.id }}" name="client" value="{{ list.clientName }}" maxlength="120" placeholder="bez klienta"></div>
+                    <div><label class="form-label" for="lv-{{ list.id }}">Auto / maszyna</label><input class="form-control" id="lv-{{ list.id }}" name="vehicle" value="{{ list.vehicle }}" maxlength="120" placeholder="np. MTZ 82"></div>
+                </div>
+            </div>
+            {% if list.items is empty %}
+                <p class="text-body-secondary px-3 pt-3 mb-3">Lista jest pusta. Otwórz dowolną część w sklepie i kliknij „Dodaj do listy zakupowej”.</p>
+            {% else %}
+                <table class="table align-middle mb-0 as-listtable">
+                    <thead><tr><th>Część</th><th style="width:7rem">Ilość</th><th>Dostępność</th><th class="text-end">Wartość</th></tr></thead>
+                    <tbody>
+                        {% for item in list.items %}
+                            {% set variant = item.product|sylius_resolve_variant %}
+                            {% set a = agrosello_availability(variant) %}
+                            {% set value = variant ? (variant|sylius_calculate_price(channel_context)) * item.quantity : 0 %}
+                            {% set ns = { total: ns.total + value } %}
+                            <tr>
+                                <td><a href="{{ path('sylius_shop_product_show', { slug: item.product.slug }) }}">{{ item.product.name }}</a><small class="d-block text-body-secondary as-mono">{{ agrosello_attribute(item.product, 'nr_katalogowy') ?? item.product.code }}</small></td>
+                                <td><input class="form-control form-control-sm" type="number" min="0" max="9999" name="qty[{{ item.id }}]" value="{{ item.quantity }}" aria-label="Ilość: {{ item.product.name }} (0 usuwa)"></td>
+                                <td>{% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}</td>
+                                <td class="text-end text-nowrap">{{ money.convertAndFormat(value) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+            <div class="as-list-card__foot">
+                <span><strong>Razem: {{ money.convertAndFormat(ns.total) }}</strong> <small class="text-body-secondary text-nowrap">zmieniona {{ list.updatedAt|date('d.m.Y') }}</small></span>
+                <span class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-link text-danger" type="submit" name="action" value="delete" onclick="return confirm('Usunąć listę „{{ list.name|e('js') }}”?')">Usuń listę</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="save">Zapisz zmiany</button>
+                    <button class="btn btn-sm btn-cta" type="submit" name="action" value="cart" {{ list.items is empty ? 'disabled' }}>{{ ux_icon('tabler:shopping-cart-plus') }} Całą listę do koszyka</button>
+                </span>
+            </div>
+        </form>
+    {% endfor %}
+    {% endfor %}
+{% endif %}
+{% endblock %}

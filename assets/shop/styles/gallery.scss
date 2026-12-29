@@ -1,0 +1,159 @@
+// Galeria towaru i podglad na caly ekran (gallery.js). Ladowane po agrosello.scss.
+$green-600: #4a9a2f;
+$ink: #1d2420;
+$line: #e5e7e2;
+$bg: #f3f4f1;
+
+.as-gal {
+    ul { margin: 0; padding: 0; list-style: none; }
+    &__stage { position: relative; }
+
+    &__track {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        border-radius: 1.5rem;
+        &::-webkit-scrollbar { display: none; }
+    }
+    &__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+    .as-gallery__main:focus-visible { outline-offset: -4px; }
+
+    &__count {
+        position: absolute;
+        right: .75rem;
+        bottom: .75rem;
+        padding: .2rem .65rem;
+        border-radius: 999px;
+        background: rgba($ink, .78);
+        color: #fff;
+        font-size: .8125rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+    }
+
+    &__nav {
+        position: absolute;
+        top: 50%;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        color: $ink;
+        box-shadow: 0 4px 14px rgba($ink, .18);
+        transform: translateY(-50%);
+        transition: opacity .15s, background-color .15s;
+        svg { width: 1.4rem; height: 1.4rem; }
+        &--prev { left: .75rem; }
+        &--next { right: .75rem; }
+        &:hover { background: #e2f0d9; }
+        &:focus-visible { outline: 3px solid $green-600; outline-offset: 2px; }
+        &:disabled { opacity: 0; pointer-events: none; }
+    }
+
+    .as-gal__thumbs {
+        position: relative;
+        display: flex;
+        gap: .6rem;
+        margin-top: .75rem;
+        padding: 3px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        &::-webkit-scrollbar { display: none; }
+    }
+    &__thumb {
+        display: block;
+        width: 5rem;
+        height: 5rem;
+        padding: .25rem;
+        overflow: hidden;
+        border: 0;
+        border-radius: .75rem;
+        background: $bg;
+        box-shadow: inset 0 0 0 1px $line;
+        transition: box-shadow .15s;
+        img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+        &:hover { box-shadow: inset 0 0 0 1px $green-600; }
+        &.is-active { box-shadow: 0 0 0 2px $green-600; }
+        &:focus-visible { outline: 3px solid rgba($green-600, .5); outline-offset: 2px; }
+    }
+}
+
+.as-pdp__mlink { display: block; height: 100%; }
+
+@media (max-width: 991.98px) {
+    .as-pdp__mgallery { margin-bottom: 1rem; }
+    // Na telefonie przesuwa sie palcem - strzalki zaslanialyby czesc.
+    .as-gal .as-gal__nav { display: none; }
+    .as-gal__track { border-radius: .75rem; }
+    .as-gal .as-gallery__main { border-radius: 0; }
+    .as-gal__thumb { width: 3.5rem; height: 3.5rem; border-radius: .5rem; }
+}
+
+// ---------- Podglad na caly ekran ----------
+.as-preview {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: #fff;
+
+    &__track {
+        display: flex;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        list-style: none;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        &::-webkit-scrollbar { display: none; }
+        li {
+            display: grid;
+            flex: 0 0 100%;
+            place-items: center;
+            min-width: 0;
+            height: 100%;
+            padding: 4rem 1rem;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            @media (min-width: 992px) { padding: 2rem 5rem; }
+        }
+        img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+    }
+    &__close {
+        position: absolute;
+        top: .75rem;
+        right: .75rem;
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: $bg;
+        color: $ink;
+        svg { width: 1.5rem; height: 1.5rem; }
+        &:hover { background: $line; }
+        &:focus-visible { outline: 3px solid $green-600; outline-offset: 2px; }
+    }
+    .as-gal__count { right: auto; bottom: 1.25rem; left: 50%; transform: translateX(-50%); }
+}
+html:has(.as-preview[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    .as-gal__nav, .as-gal__thumb { transition: none; }
+}

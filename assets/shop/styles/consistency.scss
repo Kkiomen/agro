@@ -1,0 +1,46 @@
+// Wspolny wyglad stron, ktore wygladaly jak domyslny Sylius (logowanie, konto, koszyk, zamowienie, kontakt).
+// Ladowane jako ostatnie.
+$green-600: #4a9a2f;
+$bg: #f3f4f1;
+
+// Neutralna szarosc sklepu zamiast niebieskawej
+:root { --bs-light: #{$bg}; --bs-light-rgb: 243, 244, 241; --bs-tertiary-bg: #{$bg}; --bs-tertiary-bg-rgb: 243, 244, 241; }
+.checkout-sidebar, .checkout-sidebar::before, .checkout-sidebar::after { background-color: $bg; }
+.btn-light { --bs-btn-bg: #{$bg}; --bs-btn-border-color: #{$bg}; }
+
+// Jeden ksztalt przyciskow; pola z doklejonym przyciskiem i same ikony zostaja po swojemu
+.btn:where(:not(.btn-link, .btn-icon, .btn-transparent, .input-group > .btn)) {
+    border-radius: 999px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.btn-icon:is(.btn-primary, .btn-light, .btn-outline-gray, .btn-outline-secondary) { border-radius: 999px; }
+.btn-primary, .btn-cta { font-weight: 700; }
+
+// Naglowki
+h1, .h1 { font-size: clamp(1.625rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+main h2, .container h2, .container .h2, .container .h3, form .h4 { font-weight: 800; letter-spacing: -.01em; }
+.checkout-sidebar .h2, .container form .h2, .container form h2 { font-size: 1.375rem; }
+form .h4 { font-size: 1.125rem; }
+
+// Pasek przewijania pod podkategoriami na telefonie wygladal jak przypadkowa kreska
+.as-subcats { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+// Logowanie: zacheta do zalozenia konta
+.as-joinbox {
+    max-width: 24rem;
+    padding: 1.5rem 1rem;
+    h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+    ul { display: grid; gap: .75rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: .65rem; }
+    svg { flex: none; width: 1.35rem; height: 1.35rem; color: $green-600; }
+}
+
+@media (max-width: 767.98px) {
+    // Menu konta w dwoch kolumnach, zeby tresc strony byla blizej
+    .col-md-3 > .mb-3 > .d-inline-flex.flex-column { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .75rem; width: 100%; a { min-height: 2.75rem; } }
+
+    // Kroki zamowienia w jednym wierszu
+    .steps { display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: space-between; gap: .5rem; font-size: .875rem; }
+    .steps .steps-item { flex: 0 0 auto; width: auto; margin: 0; padding-inline: 0; }
+}

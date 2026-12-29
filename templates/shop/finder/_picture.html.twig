@@ -1,0 +1,5 @@
+{% if variant.color == 'none' %}
+    <span class="as-mpic as-mpic--icon" aria-hidden="true">{{ ux_icon('tabler:tractor') }}</span>
+{% else %}
+    <span class="as-mpic"><img src="{{ asset('images/machines/' ~ variant.color ~ '.webp') }}" alt="" width="1200" height="1000" loading="lazy"></span>
+{% endif %}

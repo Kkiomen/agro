@@ -1,0 +1,9 @@
+{# Decyzja jednym kliknieciem; uwage widzi klient przy czesci. #}
+<form method="post" action="{{ path('app_admin_fitment_decide', { id: f.id }) }}" class="d-flex gap-2 justify-content-end">
+    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+    {% for name, value in hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <input class="form-control form-control-sm" style="min-width: 11rem; flex: 1" name="note" value="{{ f.note }}" maxlength="255" placeholder="Uwaga dla klienta (opcjonalnie)" aria-label="Uwaga dla klienta">
+    {% if f.status != 'confirmed' %}<button class="btn btn-sm btn-success" name="status" value="confirmed">{{ ux_icon('tabler:check') }} Pasuje</button>{% endif %}
+    {% if f.status != 'rejected' %}<button class="btn btn-sm btn-outline-danger" name="status" value="rejected">{{ ux_icon('tabler:x') }} Nie pasuje</button>{% endif %}
+    {% if f.status != 'proposed' %}<button class="btn btn-sm" name="status" value="{{ f.status }}">Zapisz uwagę</button><button class="btn btn-sm btn-ghost-secondary" name="status" value="proposed">Do sprawdzenia</button>{% endif %}
+</form>

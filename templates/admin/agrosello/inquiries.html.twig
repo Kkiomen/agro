@@ -1,0 +1,33 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Zapytania o części (zdjęcia)' %}
+{% block page %}
+<ul class="nav nav-tabs mb-3">
+    {% for key, label in statuses %}
+        <li class="nav-item"><a class="nav-link {{ key == status ? 'active' }}" href="{{ path('app_admin_inquiries', { status: key }) }}">{{ label }} <span class="badge bg-secondary-lt ms-1">{{ counts[key]|default(0) }}</span></a></li>
+    {% endfor %}
+    <li class="nav-item"><a class="nav-link {{ status not in statuses|keys ? 'active' }}" href="{{ path('app_admin_inquiries', { status: 'all' }) }}">Wszystkie</a></li>
+</ul>
+<div class="card">
+    {% if inquiries is empty %}
+        <div class="card-body text-secondary">Brak zapytań w tym widoku.</div>
+    {% else %}
+        <div class="table-responsive"><table class="table table-vcenter card-table">
+            <thead><tr><th>#</th><th>Data</th><th>Klient</th><th>Telefon</th><th>Maszyna</th><th>Zdjęcia</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for i in inquiries %}
+                <tr>
+                    <td>{{ i.id }}</td>
+                    <td class="text-nowrap">{{ i.createdAt|date('d.m.Y H:i') }}</td>
+                    <td>{{ i.name }}{% if i.customer %} <span class="badge bg-green-lt">konto</span>{% endif %}</td>
+                    <td class="text-nowrap"><a href="tel:{{ i.phone|replace({' ': ''}) }}">{{ i.phone }}</a></td>
+                    <td>{{ i.machine }}<div class="text-secondary small text-truncate" style="max-width:22rem">{{ i.message }}</div></td>
+                    <td>{{ i.photos|length }}</td>
+                    <td><span class="badge {{ i.status == 'new' ? 'bg-red-lt' : (i.status == 'done' ? 'bg-green-lt' : 'bg-yellow-lt') }}">{{ i.statusLabel }}</span></td>
+                    <td><a class="btn btn-sm" href="{{ path('app_admin_inquiry', { id: i.id }) }}">Otwórz</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    {% endif %}
+</div>
+{% endblock %}

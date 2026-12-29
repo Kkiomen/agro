@@ -1,0 +1,37 @@
+{# Zakup czesci z katalogu: cena, dostepnosc i przycisk; bez produktu w sklepie - "Zapytaj". #}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+{% set variant = product ? product|sylius_resolve_variant : null %}
+
+{% if product and product.enabled and variant is not null %}
+    {% set channel_context = { channel: sylius.channel } %}
+    {% set status = agrosello_stock_status(variant) %}
+    <div class="as-buy">
+        <div class="as-buy__price">
+            {% if variant|sylius_has_discount(channel_context) %}
+                <del class="as-price__old">{{ money.convertAndFormat(variant|sylius_calculate_original_price(channel_context)) }}</del>
+                <span class="as-price as-price--promo">{{ money.convertAndFormat(variant|sylius_calculate_price(channel_context)) }}</span>
+            {% else %}
+                <span class="as-price">{{ money.convertAndFormat(variant|sylius_calculate_price(channel_context)) }}</span>
+            {% endif %}
+            {% include 'shop/product/stock_badge.html.twig' with { status } %}
+        </div>
+        {% if status != 'out_of_stock' and product.variants|length == 1 %}
+            <form class="as-buy__form" method="post" action="{{ path('app_shop_quick_add_to_cart') }}" data-as-buy>
+                <input type="hidden" name="_token" value="{{ csrf_token('agrosello_quick_add_to_cart') }}">
+                <input type="hidden" name="variant" value="{{ variant.code }}">
+                {% if fragment is defined %}<input type="hidden" name="return_fragment" value="{{ fragment }}">{% endif %}
+                <label class="visually-hidden" for="qty-{{ uid }}">Ilość: {{ product.name }}</label>
+                <input class="as-buy__qty" id="qty-{{ uid }}" type="number" name="quantity" value="{{ quantity|default(1) }}" min="1" max="9999" inputmode="numeric">
+                <button type="submit" class="as-card__cart" aria-label="Dodaj do koszyka: {{ product.name }}" title="Dodaj do koszyka">{{ ux_icon('tabler:shopping-cart-plus') }}</button>
+            </form>
+        {% else %}
+            <a class="as-buy__link" href="{{ path('sylius_shop_product_show', { slug: product.slug, _locale: product.translation.locale }) }}">{{ status == 'out_of_stock' ? 'Sprawdź termin' : 'Wybierz wariant' }} {{ ux_icon('tabler:arrow-right') }}</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="as-buy as-buy--ask">
+        <span class="as-buy__na">Brak w sklepie</span>
+        <a class="as-buy__link" href="{{ ask_url|default(phone ? 'tel:' ~ phone|replace({' ': ''}) : path('sylius_shop_contact_request')) }}">{{ ux_icon(ask_url is defined ? 'tabler:message' : 'tabler:phone') }} Zapytaj</a>
+    </div>
+{% endif %}

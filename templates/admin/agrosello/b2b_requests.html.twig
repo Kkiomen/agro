@@ -1,0 +1,22 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Wnioski o konto firmowe' %}
+{% block page %}
+<div class="card">
+    <div class="card-body border-bottom text-secondary">Aby przyznać warunki: otwórz klienta → przypisz <strong>Grupę</strong> (rabat ustawisz w Klienci → Grupy) i ewentualnie termin płatności oraz limit kupiecki.</div>
+    {% if customers is empty %}
+        <div class="card-body text-secondary">Brak wniosków.</div>
+    {% else %}
+        <table class="table table-vcenter card-table">
+            <thead><tr><th>Firma</th><th>NIP</th><th>Kontakt</th><th>Wniosek</th><th>Status</th><th></th></tr></thead>
+            <tbody>{% for c in customers %}<tr>
+                <td>{{ c.companyName }}</td>
+                <td class="text-nowrap">{{ c.companyNip }} <a class="small" href="https://www.podatki.gov.pl/wykaz-podatnikow-vat-wyszukiwarka" target="_blank" rel="noopener">sprawdź</a></td>
+                <td>{{ c.email }}<div class="text-secondary small">{{ c.phoneNumber }}</div></td>
+                <td>{{ c.b2bRequestedAt|date('d.m.Y') }}</td>
+                <td>{% if c.group %}<span class="badge bg-green-lt">{{ c.group.name }}</span>{% else %}<span class="badge bg-red-lt">do decyzji</span>{% endif %}</td>
+                <td class="text-end"><a class="btn btn-sm" href="{{ path('sylius_admin_customer_update', { id: c.id }) }}">Ustaw warunki</a></td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

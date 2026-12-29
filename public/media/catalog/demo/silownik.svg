@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" font-family="Arial, sans-serif">
+  <title>Siłownik hydrauliczny – rysunek rozstrzelony (schemat poglądowy)</title>
+  <defs>
+    <style>
+      .p{fill:#f4f6f3;stroke:#2b302d;stroke-width:2.5;stroke-linejoin:round}
+      .d{fill:none;stroke:#2b302d;stroke-width:1.5}
+      .h{fill:#dfe4dc;stroke:#2b302d;stroke-width:2}
+      .ax{stroke:#9aa39d;stroke-width:1.2;stroke-dasharray:14 6 3 6;fill:none}
+      .l{stroke:#5c665f;stroke-width:1.2;fill:none}
+      .e{fill:#5c665f}
+    </style>
+  </defs>
+  <rect width="1000" height="640" fill="#fff"/>
+  <path class="ax" d="M20 330H985"/>
+  <!-- 1 sworzen -->
+  <rect class="h" x="52" y="250" width="36" height="14" rx="3"/>
+  <rect class="p" x="60" y="264" width="20" height="132" rx="4"/>
+  <circle class="d" cx="70" cy="384" r="4"/>
+  <!-- 2 cylinder -->
+  <circle class="p" cx="160" cy="330" r="42"/><circle class="h" cx="160" cy="330" r="18"/>
+  <rect class="p" x="196" y="300" width="20" height="60"/>
+  <rect class="p" x="216" y="270" width="320" height="120" rx="8"/>
+  <path class="d" d="M236 270v120M516 270v120"/>
+  <!-- 9 krociec / szybkozlacze -->
+  <rect class="p" x="440" y="232" width="28" height="38" rx="3"/>
+  <polygon class="h" points="436,206 472,206 478,220 472,232 436,232 430,220"/>
+  <rect class="p" x="444" y="176" width="20" height="30" rx="3"/>
+  <!-- 10 waz -->
+  <path d="M454 176C454 110 560 96 660 110" fill="none" stroke="#2b302d" stroke-width="14" stroke-linecap="round"/>
+  <path d="M454 176C454 110 560 96 660 110" fill="none" stroke="#6f7a72" stroke-width="9" stroke-linecap="round"/>
+  <rect class="h" x="660" y="98" width="40" height="24" rx="4"/>
+  <!-- 3 pierscien tloka -->
+  <ellipse class="p" cx="585" cy="330" rx="10" ry="58"/>
+  <!-- 4 tlok -->
+  <rect class="p" x="610" y="272" width="56" height="116" rx="6"/>
+  <path class="d" d="M622 272v116M654 272v116"/>
+  <!-- 8 o-ring -->
+  <ellipse cx="700" cy="330" rx="7" ry="42" fill="none" stroke="#2b302d" stroke-width="5"/>
+  <!-- 5 tloczysko -->
+  <rect class="p" x="720" y="314" width="200" height="32" rx="4"/>
+  <circle class="p" cx="940" cy="330" r="32"/><circle class="h" cx="940" cy="330" r="14"/>
+  <!-- 6 glowica -->
+  <rect class="p" x="755" y="276" width="52" height="108" rx="8"/>
+  <path class="d" d="M755 300h52M755 360h52"/>
+  <!-- 7 zgarniacz -->
+  <ellipse class="p" cx="845" cy="330" rx="9" ry="34"/>
+  <ellipse class="h" cx="845" cy="330" rx="4" ry="18"/>
+  <!-- odnosniki -->
+  <g class="l">
+    <path d="M70 396v124"/><path d="M300 390v130"/><path d="M585 272V70"/><path d="M638 388v132"/><path d="M880 346v174"/>
+    <path d="M781 276V70"/><path d="M845 296V70"/><path d="M700 372v148"/><path d="M454 206h-80V70"/><path d="M600 100V70"/>
+  </g>
+  <g class="e">
+    <circle cx="70" cy="396" r="3"/><circle cx="300" cy="390" r="3"/><circle cx="585" cy="272" r="3"/><circle cx="638" cy="388" r="3"/><circle cx="880" cy="346" r="3"/>
+    <circle cx="781" cy="276" r="3"/><circle cx="845" cy="296" r="3"/><circle cx="700" cy="372" r="3"/><circle cx="454" cy="206" r="3"/><circle cx="600" cy="100" r="3"/>
+  </g>
+  <text x="980" y="628" font-size="12" fill="#9aa39d" text-anchor="end">Schemat poglądowy – AgroSello</text>
+</svg>

@@ -1,0 +1,25 @@
+{% set variant = item.variant %}
+{% set product = variant.product %}
+{% set source = variant.hasImages ? variant : product %}
+{% set url = path('sylius_shop_product_show', {'slug': product.slug, '_locale': product.translation.locale}) %}
+
+<div class="as-line">
+    <a class="as-line__media" href="{{ url }}" tabindex="-1" aria-hidden="true">
+        {% if source.images|length > 0 %}
+            {{ component('sylius_shop:main_image', { product: source, class: 'w-100 h-100 object-fit-cover', filter: 'sylius_shop_product_small_thumbnail' }) }}
+        {% else %}
+            {{ ux_icon('tabler:settings', { class: 'as-line__ph' }) }}
+        {% endif %}
+    </a>
+    <div class="min-w-0">
+        <a class="as-line__name text-break" href="{{ url }}" {{ sylius_test_html_attribute('product-name', item.productName) }}>{{ item.productName }}</a>
+        <div class="as-line__code" {{ sylius_test_html_attribute('product-variant-code', variant.code) }}>{{ agrosello_attribute(product, 'nr_katalogowy') ?: product.code }}</div>
+        {% if product.hasOptions() %}
+            <div {{ sylius_test_html_attribute('product-options') }}>
+                {% for optionValue in variant.optionValues %}
+                    <small class="text-body-tertiary" {{ sylius_test_html_attribute('option-name', optionValue.name) }}>{{ optionValue.name }}: <span {{ sylius_test_html_attribute('option-value') }}>{{ optionValue.value }}</span></small>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>

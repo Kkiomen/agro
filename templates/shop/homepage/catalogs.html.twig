@@ -1,0 +1,26 @@
+{# Zapowiedz interaktywnych katalogow na stronie glownej. Pokazuje maszyny, ktore maja juz zespoly. #}
+{% set machines = agrosello_catalog_machines(4) %}
+{% if machines is not empty %}
+    {% set first = machines|first %}
+    {% set preview = first.enabledAssemblies|first %}
+    <section class="container as-section" aria-labelledby="as-home-catalogs">
+        <div class="as-hcat">
+            <div class="as-hcat__text">
+                <span class="as-pill-tag">Nowość · interaktywne katalogi</span>
+                <h2 class="as-hcat__title" id="as-home-catalogs">Kliknij numer na rysunku – dobierzesz część bez zgadywania</h2>
+                <p class="as-hcat__lead">Rysunki zespołów z numerami pozycji, numerami OEM i ceną. Część dodasz do koszyka prosto z katalogu.</p>
+                <ul class="as-hcat__list">
+                    {% for machine in machines %}
+                        <li><a href="{{ path('app_shop_catalog_machine', { machineSlug: machine.slug }) }}"><span class="as-ahead__badge">{{ machine.badge }}</span> {{ machine.name }} {{ ux_icon('tabler:arrow-right') }}</a></li>
+                    {% endfor %}
+                </ul>
+                <a class="btn btn-primary btn-lg as-btn-pill" href="{{ path('app_shop_catalog_index') }}">Otwórz katalogi części {{ ux_icon('tabler:arrow-right') }}</a>
+            </div>
+            <a class="as-hcat__preview" href="{{ path('app_shop_catalog_assembly', { machineSlug: first.slug, assemblySlug: preview.slug }) }}" aria-label="Zobacz przykład: {{ preview.name }} – {{ first.name }}">
+                <img src="{{ asset(preview.diagram) }}" alt="" loading="lazy" width="1000" height="640">
+                {% for position in agrosello_inline_diagram(preview.diagram) ? [] : preview.positions %}<span class="as-hot as-hot--static{{ position.product ? ' as-hot--shop' }}" style="left: {{ position.x }}%; top: {{ position.y }}%;" aria-hidden="true">{{ position.number }}</span>{% endfor %}
+                <span class="as-hcat__chip">{{ ux_icon('tabler:pointer') }} {{ first.name }} · {{ preview.name }}</span>
+            </a>
+        </div>
+    </section>
+{% endif %}

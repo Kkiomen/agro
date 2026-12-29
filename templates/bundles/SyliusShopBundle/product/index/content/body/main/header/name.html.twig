@@ -1,0 +1,14 @@
+{% import 'shop/macros.html.twig' as as %}
+{% set taxon = hookable_metadata.context.taxon %}
+{% set top = taxon.ancestors|filter(a => not a.isRoot())|last ?: taxon %}
+{% set count = hookable_metadata.context.resources.data.nbResults|default(null) %}
+
+<div class="as-cathead">
+    <span class="as-cathead__icon" aria-hidden="true">{{ as.taxon_icon(top.code) }}</span>
+    <div>
+        <h1 class="as-cathead__title text-break">{{ taxon.name }}</h1>
+        {% if count is not null %}
+            <p class="as-cathead__count">{{ count }} {{ count == 1 ? 'produkt' : (count % 10 in [2, 3, 4] and count % 100 not in [12, 13, 14] ? 'produkty' : 'produktów') }}</p>
+        {% endif %}
+    </div>
+</div>

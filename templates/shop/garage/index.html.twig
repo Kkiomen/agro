@@ -1,0 +1,97 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Moje maszyny | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section as-garage">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Moje maszyny' }] } %}
+
+    <header class="as-garage__head">
+        <div>
+            <h1 class="as-section__title mb-1">Moje maszyny</h1>
+            <p class="text-body-secondary mb-0">Dodaj swoje ciągniki i maszyny – przy każdej części pokażemy, czy do nich pasuje, a tutaj zbierzemy części do wybranej maszyny.</p>
+        </div>
+    </header>
+
+    {% if is_guest %}
+        <p class="as-garage__guest">{{ ux_icon('tabler:info-circle', { class: 'icon' }) }} <span>Maszyny zapisujemy w tej przeglądarce. <a href="{{ path('sylius_shop_login') }}">Zaloguj się</a> lub <a href="{{ path('sylius_shop_register') }}">załóż konto</a>, żeby mieć je na każdym urządzeniu – przeniesiemy je automatycznie.</span></p>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-4 order-lg-2{{ machines is not empty ? ' order-2' }}">
+            <form class="as-garage__form" method="post" action="{{ path('app_shop_garage_add') }}">
+                <h2 class="h6 fw-bold mb-3">{{ machines is empty ? 'Dodaj pierwszą maszynę' : 'Dodaj kolejną maszynę' }}</h2>
+                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                <div class="mb-3">{% include 'shop/finder/_picker.html.twig' with { picker_id: 'g' } only %}</div>
+                <div class="mb-3">
+                    <label class="form-label" for="g-name">Nie ma na liście? Wpisz model</label>
+                    <input class="form-control" id="g-name" name="name" maxlength="120" placeholder="np. Case 5140">
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-5"><label class="form-label" for="g-year">Rocznik</label><input class="form-control" id="g-year" name="year" type="number" min="1900" max="2100" inputmode="numeric" placeholder="1988"></div>
+                    <div class="col-7"><label class="form-label" for="g-serial">Nr seryjny <small class="text-body-secondary">(opcj.)</small></label><input class="form-control" id="g-serial" name="serial" maxlength="60"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="g-label">Własna nazwa <small class="text-body-secondary">(opcj.)</small></label>
+                    <input class="form-control" id="g-label" name="label" maxlength="120" placeholder="np. MTZ – pole za lasem, Klient: Nowak">
+                    <div class="form-text">Mechanikom przyda się do rozróżnienia maszyn klientów.</div>
+                </div>
+                <button class="btn btn-cta w-100" type="submit">{{ ux_icon('tabler:plus') }} Dodaj maszynę</button>
+            </form>
+        </div>
+
+        <div class="col-lg-8">
+            {% if machines is empty %}
+                <div class="as-empty">
+                    {{ ux_icon('tabler:tractor', { class: 'as-empty__icon' }) }}
+                    <h2 class="h5">Nie masz jeszcze maszyn</h2>
+                    <p>Dodaj model obok – to zajmie 10 sekund.</p>
+                </div>
+            {% else %}
+                {% if active %}{% include 'shop/finder/_search.html.twig' with { variant: active.variant } only %}{% endif %}
+                <ul class="as-garage__list" role="list">
+                    {% for m in machines %}
+                        {% set is_active = active and active.key == m.key %}
+                        <li class="as-garage__item{{ is_active ? ' is-active' }}">
+                            <span class="as-garage__icon" aria-hidden="true">{{ ux_icon('tabler:tractor') }}</span>
+                            <span class="as-garage__name">
+                                <strong>{{ m.label }}</strong>
+                                <small>{{ m.name }}{% if m.variant and m.variant.engine %} · {{ m.variant.engine.fullName }}{% elseif not m.variant %} · dopasowanie sprawdzamy ręcznie{% endif %}{% if m.serial %} · nr {{ m.serial }}{% endif %}</small>
+                            </span>
+                            {% if is_active %}
+                                <span class="as-garage__badge">{{ ux_icon('tabler:check') }} Wybrana</span>
+                            {% else %}
+                                <form method="post" action="{{ path('app_shop_garage_select', { key: m.key }) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Wybierz</button>
+                                </form>
+                            {% endif %}
+                            {% if m.machine and m.machine.enabledAssemblies is not empty %}
+                                <a class="btn btn-sm btn-link" href="{{ path('app_shop_catalog_machine', { machineSlug: m.machine.slug }) }}">{{ ux_icon('tabler:book-2') }} Katalog</a>
+                            {% endif %}
+                            <form method="post" action="{{ path('app_shop_garage_remove', { key: m.key }) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                                <button class="btn btn-sm btn-link text-danger" type="submit" aria-label="Usuń maszynę {{ m.label }}">{{ ux_icon('tabler:trash') }}</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                {% if active %}
+                    <h2 class="as-garage__subtitle">Części do: {{ active.label }}</h2>
+                    {% if active.variant %}<p><a href="{{ path('app_shop_finder_machine', { slug: active.variant.slug }) }}">Pokaż według układów</a></p>{% endif %}
+                    {% if products is empty %}
+                        <p class="text-body-secondary">Nie mamy jeszcze przypisanych części do tego modelu. <a href="{{ path('app_shop_part_inquiry') }}">Wyślij zdjęcie lub numer części</a> – dobierzemy ją za Ciebie.</p>
+                    {% else %}
+                        <div class="products-grid">
+                            {% for product in products %}
+                                {{ component('sylius_shop:product:card', { product: product, template: '@SyliusShop/product/common/card.html.twig' }) }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

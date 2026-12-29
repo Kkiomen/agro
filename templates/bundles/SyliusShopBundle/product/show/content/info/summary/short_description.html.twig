@@ -1,0 +1,4 @@
+{% set product = hookable_metadata.context.product %}
+{% if product.shortDescription %}
+    <p class="as-pdp__lead">{{ product.shortDescription }}</p>
+{% endif %}

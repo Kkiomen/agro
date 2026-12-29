@@ -1,0 +1,26 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Listy zakupowe dla warsztatu | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Listy zakupowe' }] } %}
+    <div class="as-clientlists">
+        <div>
+            <span class="as-pill-tag">Dla mechaników i warsztatów</span>
+            <h1 class="as-clientlists__title">Osobna lista zakupowa dla każdego klienta i jego auta</h1>
+            <p class="as-clientlists__text">Koniec z kartkami. Przy każdej liście zapisujesz klienta i jego auto lub maszynę, a części dodajesz prosto ze sklepu.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-lg as-btn-pill" href="{{ path('sylius_shop_register') }}">Załóż konto</a>
+                <a class="btn btn-outline-primary btn-lg as-btn-pill" href="{{ path('app_shop_account_lists') }}">Mam konto – zaloguj się</a>
+            </div>
+        </div>
+        {% include 'shop/lists/_example.html.twig' %}
+    </div>
+    <ol class="as-steps as-liststeps">
+        <li class="as-step"><span class="as-step__num" aria-hidden="true">1</span><div><h2>Utwórz listę zakupową</h2><p>Wpisz nazwisko i auto lub maszynę, np. „Nowak, MTZ 82”.</p></div></li>
+        <li class="as-step"><span class="as-step__num" aria-hidden="true">2</span><div><h2>Dodawaj części</h2><p>Przyciskiem „Dodaj do listy zakupowej” przy produkcie albo zapisz cały koszyk jako listę zakupową.</p></div></li>
+        <li class="as-step"><span class="as-step__num" aria-hidden="true">3</span><div><h2>Zamów jednym kliknięciem</h2><p>Na liście widzisz aktualne ceny i dostępność. Całość trafia do koszyka od razu.</p></div></li>
+    </ol>
+</div>
+{% endblock %}

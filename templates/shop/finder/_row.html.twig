@@ -1,0 +1,26 @@
+{# Wiersz z czescia: zdjecie, numer, uwaga specjalisty, dostepnosc, cena, koszyk. #}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set variant_ = product|sylius_resolve_variant %}
+{% set a = agrosello_availability(variant_) %}
+{% set url = path('sylius_shop_product_show', { slug: product.slug }) %}
+{% set number = agrosello_attribute(product, 'nr_katalogowy') %}
+<li class="as-prow">
+    <a class="as-prow__img" href="{{ url }}" tabindex="-1" aria-hidden="true">{% if product.images.first %}<img src="{{ product.images.first.path|imagine_filter('sylius_shop_product_small_thumbnail') }}" alt="" loading="lazy">{% endif %}</a>
+    <div class="as-prow__text">
+        <a class="as-prow__name" href="{{ url }}">{{ product.name }}</a>
+        <span class="as-prow__meta">{% if number %}<span class="as-mono">{{ number }}</span>{% endif %}{% if product.partQuality %} <span class="as-quality as-quality--{{ product.partQuality }}">{{ product.partQualityLabel }}</span>{% endif %}</span>
+        {% if note|default(null) %}<span class="as-prow__note">{{ ux_icon('tabler:info-circle', { class: 'icon' }) }} {{ note }}</span>{% endif %}
+    </div>
+    <div class="as-prow__stock">{% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}</div>
+    <strong class="as-prow__price">{% if variant_ %}{{ money.convertAndFormat(variant_|sylius_calculate_price({ channel: sylius.channel })) }}{% endif %}</strong>
+    {% if variant_ and a.orderable and product.variants|length == 1 %}
+        <form method="post" action="{{ path('app_shop_quick_add_to_cart') }}" data-as-buy>
+            <input type="hidden" name="_token" value="{{ csrf_token('agrosello_quick_add_to_cart') }}">
+            <input type="hidden" name="variant" value="{{ variant_.code }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="as-card__cart" aria-label="Dodaj do koszyka: {{ product.name }}" title="Dodaj do koszyka">{{ ux_icon('tabler:shopping-cart-plus') }}</button>
+        </form>
+    {% else %}
+        <a class="as-card__cart as-card__cart--ghost" href="{{ url }}" aria-label="Zobacz: {{ product.name }}">{{ ux_icon('tabler:arrow-right') }}</a>
+    {% endif %}
+</li>

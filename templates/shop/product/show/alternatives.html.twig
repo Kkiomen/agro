@@ -1,0 +1,45 @@
+{# Porownanie zamiennikow z tej samej grupy zamiennosci. #}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set product = hookable_metadata.context.product %}
+{% set items = agrosello_alternatives(product, true) %}
+{% if items is not empty %}
+    {% set channel_context = { channel: sylius.channel } %}
+    <section class="as-psec as-alts" aria-labelledby="alts-title" id="zamienniki">
+        <div class="as-alts__head">
+            <h2 id="alts-title" class="as-psec__title">Oryginał i zamienniki</h2>
+            <p class="as-psec__lead">Te części są wymienne – różnią się jakością, ceną i terminem. Wybierz to, co pasuje do Twojej maszyny i budżetu.</p>
+        </div>
+        <div class="as-alts__table" role="table" aria-label="Porównanie zamienników">
+            <div class="as-alts__row as-alts__row--head" role="row">
+                <span role="columnheader">Jakość</span><span role="columnheader">Część</span><span role="columnheader">Dostępność</span><span role="columnheader" class="text-end">Cena</span><span role="columnheader"><span class="visually-hidden">Koszyk</span></span>
+            </div>
+            {% for item in items %}
+                {% set variant = item|sylius_resolve_variant %}
+                {% set a = agrosello_availability(variant) %}
+                {% set current = item.id == product.id %}
+                <div class="as-alts__row{{ current ? ' is-current' }}" role="row">
+                    <span role="cell">{% if item.partQuality %}<span class="as-quality as-quality--{{ item.partQuality }}">{{ { original: 'Oryginał', premium: 'Premium', economy: 'Ekonomiczny', regenerated: 'Regenerowany' }[item.partQuality]|default(item.partQualityLabel) }}</span>{% else %}–{% endif %}</span>
+                    <span role="cell" class="as-alts__name">
+                        {% if current %}<strong>{{ item.name }}</strong> <span class="as-alts__you">oglądasz</span>{% else %}<a href="{{ path('sylius_shop_product_show', { slug: item.slug, _locale: item.translation.locale }) }}">{{ item.name }}</a>{% endif %}
+                        {% if item.coreDeposit %}<small class="d-block text-secondary">+ kaucja zwrotna {{ money.convertAndFormat(item.coreDeposit) }}</small>{% endif %}
+                    </span>
+                    <span role="cell">{% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}{% if a.detail and a.orderable %}<small class="d-block text-secondary">{{ a.detail }}</small>{% endif %}</span>
+                    <span role="cell" class="text-end as-alts__price">{% if variant %}{{ money.convertAndFormat(variant|sylius_calculate_price(channel_context)) }}{% endif %}</span>
+                    <span role="cell" class="text-end">
+                        {% if variant and a.orderable and item.variants|length == 1 %}
+                            <form method="post" action="{{ path('app_shop_quick_add_to_cart') }}" data-as-buy>
+                                <input type="hidden" name="_token" value="{{ csrf_token('agrosello_quick_add_to_cart') }}">
+                                <input type="hidden" name="variant" value="{{ variant.code }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="return_fragment" value="zamienniki">
+                                <button type="submit" class="as-card__cart" aria-label="Dodaj do koszyka: {{ item.name }}" title="Dodaj do koszyka">{{ ux_icon('tabler:shopping-cart-plus') }}</button>
+                            </form>
+                        {% elseif not current %}
+                            <a class="as-card__cart as-card__cart--ghost" href="{{ path('sylius_shop_product_show', { slug: item.slug, _locale: item.translation.locale }) }}" aria-label="Zobacz: {{ item.name }}">{{ ux_icon('tabler:arrow-right') }}</a>
+                        {% endif %}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}

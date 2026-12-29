@@ -1,0 +1,70 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Dobierzemy część za Ciebie | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+{% set phone_digits = phone ? phone|replace({' ': '', '+': '', '-': ''}) : null %}
+<div class="container as-section as-inquiry">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Dobierz część' }] } %}
+
+    <div class="row g-4 g-xl-5">
+        <div class="col-lg-5">
+            <h1 class="as-section__title">Nie wiesz, co zamówić?<br>Wyślij zdjęcie.</h1>
+            <p class="as-inquiry__lead">Zrób zdjęcie starej części, numeru na obudowie albo tabliczki znamionowej maszyny. Sprawdzimy w katalogach i oddzwonimy z ceną i terminem – zwykle tego samego dnia roboczego.</p>
+            <ol class="as-inquiry__steps">
+                <li><strong>Zdjęcie</strong> części z kilku stron (najlepiej obok miarki) lub tabliczki znamionowej.</li>
+                <li><strong>Model maszyny</strong> i rocznik – im więcej szczegółów, tym szybciej.</li>
+                <li><strong>Oddzwonimy</strong> z konkretną częścią, ceną i terminem wysyłki.</li>
+            </ol>
+            {% if phone %}
+                <div class="as-inquiry__alt">
+                    <span>Wolisz od razu?</span>
+                    <a class="btn btn-outline-secondary" href="tel:{{ phone|replace({' ': ''}) }}">{{ ux_icon('tabler:phone') }} {{ phone }}</a>
+                    <a class="btn btn-outline-secondary" href="https://wa.me/{{ phone_digits }}" target="_blank" rel="noopener">{{ ux_icon('tabler:brand-whatsapp') }} WhatsApp</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-7">
+            {% if sent %}
+                <div class="as-inquiry__done" role="status">
+                    {{ ux_icon('tabler:circle-check', { class: 'as-empty__icon' }) }}
+                    <h2 class="h4">Dziękujemy – zapytanie dotarło</h2>
+                    <p>Sprawdzimy część i oddzwonimy, zwykle tego samego dnia roboczego (pon.–pt.). Jeśli sprawa jest pilna, zadzwoń{% if phone %}: <a href="tel:{{ phone|replace({' ': ''}) }}">{{ phone }}</a>{% endif %}.</p>
+                    <a class="btn btn-cta" href="{{ path('sylius_shop_homepage') }}">Wróć do sklepu</a>
+                </div>
+            {% else %}
+                <form class="as-inquiry__form" method="post" enctype="multipart/form-data" novalidate>
+                    {% if errors is not empty %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Popraw formularz:</strong>
+                            <ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        </div>
+                    {% endif %}
+                    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+                    <div class="as-hp" aria-hidden="true"><label>Strona www <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+                    <label class="as-drop" for="q-photos" data-as-drop>
+                        {{ ux_icon('tabler:camera-plus', { class: 'as-drop__icon' }) }}
+                        <span class="as-drop__title">Dodaj zdjęcia części lub tabliczki</span>
+                        <span class="as-drop__hint">Do 4 zdjęć · JPG, PNG, HEIC · do 8 MB · na telefonie możesz zrobić zdjęcie od razu</span>
+                        <input class="visually-hidden" id="q-photos" type="file" name="photos[]" accept="image/*" multiple data-as-drop-input>
+                        <span class="as-drop__files" data-as-drop-files aria-live="polite"></span>
+                    </label>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6"><label class="form-label" for="q-machine">Maszyna i rocznik *</label><input class="form-control" id="q-machine" name="machine" value="{{ form.machine }}" required maxlength="160" placeholder="np. MTZ-82, 1988"></div>
+                        <div class="col-md-6"><label class="form-label" for="q-name">Imię lub firma *</label><input class="form-control" id="q-name" name="name" value="{{ form.name }}" required maxlength="120" autocomplete="name"></div>
+                        <div class="col-md-6"><label class="form-label" for="q-phone">Telefon *</label><input class="form-control" id="q-phone" name="phone" value="{{ form.phone }}" required type="tel" inputmode="tel" autocomplete="tel" placeholder="600 100 200"></div>
+                        <div class="col-md-6"><label class="form-label" for="q-email">E-mail <small class="text-body-secondary">(opcj.)</small></label><input class="form-control" id="q-email" name="email" value="{{ form.email }}" type="email" autocomplete="email"></div>
+                        <div class="col-12"><label class="form-label" for="q-msg">Czego szukasz?</label><textarea class="form-control" id="q-msg" name="message" rows="4" maxlength="4000" placeholder="np. pompa wody, cieknie przy wałku; numer na obudowie 240-1307…">{{ form.message }}</textarea></div>
+                    </div>
+                    <p class="form-text mt-3">Dane wykorzystamy tylko do odpowiedzi na to zapytanie.</p>
+                    <button class="btn btn-cta btn-lg w-100" type="submit">{{ ux_icon('tabler:send') }} Wyślij zapytanie</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+<div class="col d-none d-sm-block">
+    <a class="as-topbar__link" href="{{ path('sylius_shop_register') }}">Zakupy hurtowe – B2B</a>
+</div>
+{% if phone %}
+    <div class="col-auto mx-auto mx-sm-0">
+        <span class="d-none d-sm-inline">Zamów przez telefon</span><span class="d-sm-none">{{ ux_icon('tabler:phone', { class: 'icon' }) }} Zamów:</span> <a class="as-topbar__link fw-semibold" href="tel:{{ phone|replace({' ': ''}) }}">{{ phone }}</a>
+    </div>
+{% endif %}

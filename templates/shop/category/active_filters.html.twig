@@ -1,0 +1,12 @@
+{# Wybrane filtry nad lista - klikniecie usuwa filtr. #}
+{% set f = agrosello_category_filters() %}
+{% if f and f.chips %}
+    {% set route = app.request.attributes.get('_route') %}
+    {% set params = app.request.attributes.all('_route_params') %}
+    <ul class="as-chips" aria-label="Wybrane filtry">
+        {% for chip in f.chips %}
+            <li><a class="as-chips__item" href="{{ path(route, params|merge(chip.query)) }}" data-as-filters-link aria-label="Usuń filtr: {{ chip.label }}">{{ chip.label }} {{ ux_icon('tabler:x') }}</a></li>
+        {% endfor %}
+        {% if f.chips|length > 1 %}<li><a class="as-chips__clear" href="{{ path(route, params|merge(f.clear)) }}" data-as-filters-link>Wyczyść wszystkie</a></li>{% endif %}
+    </ul>
+{% endif %}

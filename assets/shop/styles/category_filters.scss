@@ -1,0 +1,150 @@
+// Filtry na stronie kategorii (shop/category/*.html.twig, category_filters.js). Ladowane po agrosello.scss.
+$green-600: #4a9a2f;
+$green-700: #3b7d25;
+$green-800: #2f641e;
+$green-100: #e2f0d9;
+$line: #e5e7e2;
+$ink: #1d2420;
+$muted: #67716b;
+
+.as-filters {
+    &__form { display: flex; flex-direction: column; min-height: 0; }
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        .as-side__title { margin: 0; }
+    }
+    &__clear { color: $green-700; font-size: .8125rem; font-weight: 600; }
+
+    &__group {
+        min-width: 0;
+        margin: 0;
+        padding: 1rem 0;
+        border: 0;
+        border-bottom: 1px solid $line;
+        &:last-child { border-bottom: 0; padding-bottom: 0; }
+        legend { float: left; width: 100%; margin: 0 0 .35rem; font-size: .875rem; font-weight: 700; line-height: 1.4; }
+        legend + * { clear: both; }
+    }
+
+    &__option {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        min-height: 2.25rem;
+        color: $ink;
+        font-size: .9375rem;
+        cursor: pointer;
+        .form-check-input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0; border-color: #aab2ac; cursor: pointer; }
+        .form-check-input:checked { border-color: $green-600; background-color: $green-600; }
+        .form-check-input:focus-visible { border-color: $green-600; box-shadow: 0 0 0 3px rgba($green-600, .35); }
+        &:hover .as-filters__label { color: $green-800; }
+        &.is-empty { color: $muted; cursor: default; .as-filters__label { color: $muted; } .form-check-input { cursor: default; } }
+    }
+    &__label { flex: 1 1 auto; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+    &__count { flex: none; color: $muted; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+
+    &__more {
+        display: flex;
+        flex-direction: column;
+        summary {
+            order: 1;
+            padding: .35rem 0;
+            color: $green-700;
+            font-size: .875rem;
+            font-weight: 600;
+            list-style: none;
+            cursor: pointer;
+            &::-webkit-details-marker { display: none; }
+            &:focus-visible { outline: 3px solid rgba($green-600, .5); outline-offset: 2px; border-radius: .25rem; }
+        }
+        .is-open { display: none; }
+        &[open] { .is-open { display: inline; } .is-closed { display: none; } }
+    }
+
+    &__price {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-top: .35rem;
+        .form-control { min-width: 0; min-height: 2.75rem; border-color: $line; border-radius: .5rem; font-variant-numeric: tabular-nums; }
+        .form-control:focus { border-color: $green-600; box-shadow: 0 0 0 3px rgba($green-600, .2); }
+    }
+}
+
+@media (min-width: 992px) {
+    // Filtry bywaja wyzsze niz ekran - przyklejona kolumna ucinalaby ich dol.
+    .as-side--category { position: static; }
+    .as-filters { padding: 1.25rem; border: 1px solid $line; border-radius: 1.5rem; }
+    .as-filters__foot { margin-top: 1rem; .btn { width: 100%; border-radius: 999px; } }
+    // Z dzialajacym JS lista odswieza sie sama.
+    @media (scripting: enabled) { .as-filters__foot { display: none; } }
+}
+
+@media (max-width: 991.98px) {
+    .row > .as-sidecol { height: 0; margin-top: 0; }
+    .as-side--category { display: contents; }
+    .as-side--category > .as-side__card, .as-side--category > .as-side__help { display: none; }
+
+    .as-filters.offcanvas-lg { --bs-offcanvas-width: min(22rem, 90vw); background: #fff; }
+    .as-filters__form { height: 100%; }
+    .as-filters__head { padding: 1rem 1.25rem; border-bottom: 1px solid $line; .btn-close { padding: .75rem; } .as-side__title { margin-right: auto; font-size: 1.125rem; } }
+    .as-filters__body { flex: 1 1 auto; min-height: 0; padding: 0 1.25rem 1rem; overflow-y: auto; overscroll-behavior: contain; }
+    .as-filters__option { min-height: 2.75rem; }
+    .as-filters__foot {
+        padding: .75rem 1.25rem calc(.75rem + env(safe-area-inset-bottom));
+        border-top: 1px solid $line;
+        .btn { width: 100%; min-height: 3rem; border-radius: 999px; font-weight: 700; }
+    }
+}
+
+// Telefon: "Filtry" i sortowanie w jednym rzedzie, bez wyboru liczby produktow.
+@media (max-width: 991.98px) { .as-toolbar__filters { order: 1; } .as-toolbar > .col-auto:not(.as-toolbar__filters) { order: 2; } }
+@media (max-width: 575.98px) { .as-toolbar > .col-auto:not(.as-toolbar__filters) > .dropdown:not(:last-child) { display: none; } }
+
+.as-filterbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border: 1px solid $green-600;
+    border-radius: 999px;
+    background: #fff;
+    color: $green-800;
+    font-size: .875rem;
+    font-weight: 700;
+    svg { width: 1.2rem; height: 1.2rem; }
+    &__count { display: grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding-inline: .35rem; border-radius: 999px; background: $green-600; color: #fff; font-size: .75rem; }
+}
+
+.as-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    &__item {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        min-height: 2.25rem;
+        padding: .3rem .75rem;
+        border-radius: 999px;
+        background: $green-100;
+        color: $green-800;
+        font-size: .875rem;
+        font-weight: 600;
+        text-decoration: none;
+        svg { width: 1rem; height: 1rem; }
+        &:hover { background: #d0e6c3; color: $green-800; }
+    }
+    &__clear { font-size: .875rem; font-weight: 600; }
+}
+
+[data-as-results] { transition: opacity .15s; }
+[data-as-results][aria-busy="true"] { opacity: .5; pointer-events: none; }

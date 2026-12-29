@@ -1,0 +1,24 @@
+# Lista produktow w kategorii: siatka 4 kolumn i wyszukiwanie takze po kodzie produktu.
+sylius_grid:
+    grids:
+        # Historia zamowien w koncie: data po polsku zamiast 12/20/2026
+        sylius_shop_account_order:
+            fields:
+                checkoutCompletedAt:
+                    type: datetime
+                    options:
+                        format: d.m.Y
+        sylius_shop_product:
+            limits: [12, 24, 48]
+            filters:
+                search:
+                    type: shop_string
+                    label: false
+                    options:
+                        fields: [translation.name, code]
+                    form_options:
+                        type: contains
+                # Dostepnosc, maszyna, jakosc, cena, promocje (App\Grid\CategoryFacetsFilter)
+                facets:
+                    type: agrosello_category_facets
+                    label: false

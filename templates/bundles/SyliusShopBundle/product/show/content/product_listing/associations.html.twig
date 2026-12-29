@@ -1,0 +1,39 @@
+{% set product = hookable_metadata.context.product %}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% for association in product.associations %}
+    {{ component('sylius_shop:product:association', { productAssociation: association, template: '@SyliusShop/product/show/content/product_listing/association.html.twig' }) }}
+{% else %}
+    {% set related = agrosello_related(product, 4) %}
+    {% if related.products is not empty %}
+        <section class="container as-list" id="powiazane" aria-labelledby="powiazane-heading">
+            <div class="as-list__head">
+                <h2 class="as-list__title" id="powiazane-heading">{{ related.label }}</h2>
+                {% if product.mainTaxon %}<a class="as-list__more" href="{{ path('sylius_shop_product_index', { slug: product.mainTaxon.slug }) }}">Cała kategoria {{ ux_icon('tabler:arrow-right') }}</a>{% endif %}
+            </div>
+            <div class="products-grid as-grid">
+                {% for item in related.products %}
+                    {{ component('sylius_shop:product:card', { product: item, template: '@SyliusShop/product/common/card.html.twig' }) }}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endfor %}
+
+{# Ostatnio ogladane - wypelnia features.js z localStorage (bez serwera, bez ciasteczek). #}
+{% set variant = product|sylius_resolve_variant %}
+<script type="application/json" data-as-recent-current>{{ {
+    code: product.code,
+    name: product.name,
+    url: path('sylius_shop_product_show', { slug: product.slug }),
+    image: product.images.first ? product.images.first.path|imagine_filter('sylius_shop_product_thumbnail') : null,
+    price: variant ? money.convertAndFormat(variant|sylius_calculate_price({ channel: sylius.channel }))|striptags|trim : null,
+    number: agrosello_attribute(product, 'nr_katalogowy')
+}|json_encode|raw }}</script>
+<section class="container as-recent" data-as-recent hidden aria-labelledby="recent-heading">
+    <div class="as-list__head">
+        <h2 class="as-list__title" id="recent-heading">Ostatnio oglądane</h2>
+        <button type="button" class="as-recent__clear" data-as-recent-clear>Wyczyść</button>
+    </div>
+    <ul class="as-recent__list" role="list" data-as-recent-list></ul>
+</section>

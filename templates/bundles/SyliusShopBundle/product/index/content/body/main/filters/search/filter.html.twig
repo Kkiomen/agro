@@ -1,0 +1,4 @@
+{% set value = app.request.query.all('criteria').search.value|default('') %}
+<label for="criteria_search_value" class="visually-hidden">Szukaj w tej kategorii</label>
+<span class="as-catsearch__icon" aria-hidden="true">{{ ux_icon('tabler:search') }}</span>
+<input type="search" id="criteria_search_value" name="criteria[search][value]" value="{{ value }}" class="as-catsearch__input" placeholder="Szukaj w tej kategorii: nazwa lub kod">

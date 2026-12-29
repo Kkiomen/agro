@@ -1,0 +1,8 @@
+{% set phone = sylius.channel.contactPhoneNumber|default(null) %}
+{% if phone %}
+    <nav class="as-callbar d-lg-none" aria-label="Szybki kontakt">
+        <a href="tel:{{ phone|replace({' ': ''}) }}" class="as-callbar__btn as-callbar__btn--call">{{ ux_icon('tabler:phone') }} Zadzwoń</a>
+        <a href="{{ path('app_shop_part_inquiry') }}" class="as-callbar__btn">{{ ux_icon('tabler:camera') }} Wyślij zdjęcie</a>
+        <a href="{{ path('app_shop_garage') }}" class="as-callbar__btn">{{ ux_icon('tabler:tractor') }} Moje maszyny</a>
+    </nav>
+{% endif %}

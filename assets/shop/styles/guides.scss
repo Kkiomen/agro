@@ -1,0 +1,35 @@
+// Poradniki: naprawy (ladowane po agrosello.scss).
+$green-50: #f0f7ec;
+$green-700: #2f7a1f;
+$ink: #1d2420;
+$muted: #5d665f;
+$line: #e5e7e2;
+
+.as-guides__group { margin: 2.25rem 0 .25rem; font-size: 1.35rem; font-weight: 800; }
+.as-guide-card__topic { color: $muted; font-size: .8rem; font-weight: 700; }
+
+.as-gbox {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-radius: .75rem;
+    background: $green-50;
+    color: $ink;
+    strong { display: block; margin-bottom: .2rem; }
+    p { margin: 0; }
+    &--warn { background: #fff4d6; }
+}
+
+.as-gloss {
+    margin: 0;
+    div { padding: .6rem 0; border-bottom: 1px solid $line; }
+    dt { font-weight: 700; }
+    dd { margin: 0; color: $muted; }
+}
+
+.as-gsource {
+    margin-top: 2.5rem;
+    padding-top: .25rem;
+    border-top: 1px solid $line;
+    a { color: $green-700; overflow-wrap: anywhere; }
+    p { color: $muted; font-size: .9rem; }
+}

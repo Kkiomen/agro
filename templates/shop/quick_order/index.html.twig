@@ -1,0 +1,64 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% block title %}Szybkie zamówienie z listy | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set channel_context = { channel: sylius.channel } %}
+<div class="container as-section as-qorder">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Szybkie zamówienie' }] } %}
+    <h1 class="as-section__title mb-1">Szybkie zamówienie</h1>
+    <p class="text-body-secondary">Wklej listę z Excela, maila lub notatki – po jednej pozycji w linii: <strong>numer i ilość</strong>. Rozpoznajemy nasze kody, numery OEM, zamienników i katalogowe.</p>
+
+    <form method="post" enctype="multipart/form-data" class="row g-4">
+        <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+        <div class="col-lg-5">
+            {% for e in errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+            <label class="form-label fw-semibold" for="qo-lines">Lista części</label>
+            <textarea class="form-control as-mono" id="qo-lines" name="lines" rows="12" spellcheck="false" placeholder="240-1307010-A 2&#10;DEMO-006;10&#10;3 x 50-110-111&#10;6206-2RS	4">{{ text }}</textarea>
+            <label class="form-label mt-3" for="qo-file">…albo wgraj plik CSV <small class="text-body-secondary">(kolumny: numer; ilość)</small></label>
+            <input class="form-control" id="qo-file" type="file" name="file" accept=".csv,.txt,text/csv,text/plain">
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-outline-secondary" type="submit" name="check" value="1">{{ ux_icon('tabler:list-search') }} Sprawdź listę</button>
+                <button class="btn btn-cta flex-fill" type="submit" name="add" value="1">{{ ux_icon('tabler:shopping-cart-plus') }} Dodaj do koszyka</button>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            {% if rows is empty %}
+                <div class="as-qorder__help">
+                    <h2 class="h6 fw-bold">Jak to działa</h2>
+                    <ul>
+                        <li>Format dowolny: <code>numer 2</code>, <code>numer;2</code>, <code>2 x numer</code>, sam numer = 1 szt.</li>
+                        <li>Spacje i myślniki w numerach nie mają znaczenia.</li>
+                        <li>Najpierw „Sprawdź listę” – zobaczysz, co rozpoznaliśmy, ceny i dostępność.</li>
+                        <li>Powtórzone numery sumujemy. Do {{ constant('App\\Shop\\CartFiller::MAX_LINES') }} pozycji naraz.</li>
+                    </ul>
+                </div>
+            {% else %}
+                <h2 class="h6 fw-bold">Rozpoznano {{ found }} z {{ rows|length }}</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle as-qorder__table">
+                        <thead><tr><th>Numer</th><th>Część</th><th class="text-end">Ilość</th><th>Dostępność</th><th class="text-end">Wartość</th></tr></thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr class="{{ row.variant ? '' : 'table-warning' }}">
+                                    <td class="as-mono">{{ row.number }}</td>
+                                    {% if row.variant %}
+                                        {% set a = agrosello_availability(row.variant) %}
+                                        <td><a href="{{ path('sylius_shop_product_show', { slug: row.variant.product.slug }) }}">{{ row.variant.product.name }}</a>{% if row.matches > 1 %}<small class="d-block text-body-secondary">{{ row.matches }} zamienniki pod tym numerem – wybraliśmy {{ row.variant.product.partQualityLabel|default('pierwszy')|lower }}; <a href="{{ path('sylius_shop_product_show', { slug: row.variant.product.slug }) }}#zamienniki">porównaj</a></small>{% endif %}</td>
+                                        <td class="text-end">{{ row.quantity }}</td>
+                                        <td>{% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}</td>
+                                        <td class="text-end text-nowrap">{{ money.convertAndFormat((row.variant|sylius_calculate_price(channel_context)) * row.quantity) }}</td>
+                                    {% else %}
+                                        <td colspan="4">Nie znaleźliśmy tego numeru. <a href="{{ path('app_shop_part_inquiry', { czesc: 'Szukam: ' ~ row.number ~ ' (' ~ row.quantity ~ ' szt.)' }) }}">Zapytaj o tę część</a></td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

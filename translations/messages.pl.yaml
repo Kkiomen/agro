@@ -1,0 +1,10 @@
+# Nadpisane napisy sklepu (reszta pochodzi z Syliusa).
+sylius:
+    form:
+        user:
+            password:
+                confirmation: Powtórz hasło
+        user_change_password:
+            confirmation: Powtórz nowe hasło
+    ui:
+        checkout: Przejdź do zamówienia

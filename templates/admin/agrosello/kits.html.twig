@@ -1,0 +1,19 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Zestawy serwisowe' %}
+{% block actions %}<a class="btn btn-primary" href="{{ path('app_admin_kit_create') }}">{{ ux_icon('tabler:plus') }} Nowy zestaw</a>{% endblock %}
+{% block page %}
+<div class="card">
+    {% if kits is empty %}<div class="card-body text-secondary">Brak zestawów.</div>{% else %}
+    <table class="table table-vcenter card-table">
+        <thead><tr><th>Zestaw</th><th>Maszyna</th><th class="text-end">Części</th><th class="text-end">Rabat</th><th>Status</th><th></th></tr></thead>
+        <tbody>{% for k in kits %}<tr>
+            <td><a href="{{ path('app_admin_kit_update', { id: k.id }) }}" class="fw-bold">{{ k.name }}</a><div class="text-secondary small">{{ k.interval }}</div></td>
+            <td>{{ k.machine ? k.machine.name : 'uniwersalny' }}</td>
+            <td class="text-end">{{ k.items|length }}</td>
+            <td class="text-end">{{ k.discountPercent }}%</td>
+            <td>{% if k.enabled %}<span class="badge bg-green-lt">widoczny</span>{% else %}<span class="badge bg-secondary-lt">ukryty</span>{% endif %}</td>
+            <td class="text-end"><a class="btn btn-sm" href="{{ path('app_shop_kit', { slug: k.slug, _locale: 'pl_PL' }) }}" target="_blank">W sklepie</a></td>
+        </tr>{% endfor %}</tbody>
+    </table>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = product.name %}
+{% set breadcrumbs = [{ label: 'Dopasowanie części', url: path('app_admin_fitments') }, { label: product.code }] %}
+{% block actions %}<a class="btn" href="{{ path('sylius_shop_product_show', { slug: product.slug, _locale: 'pl_PL' }) }}" target="_blank" rel="noopener">Zobacz w sklepie</a>{% endblock %}
+{% block page %}
+<div class="row row-cards">
+    <div class="col-12"><div class="card">
+        <div class="card-header"><h2 class="card-title">Do czego pasuje</h2></div>
+        {% if fitments is empty %}<div class="card-body text-secondary">Nie ma jeszcze żadnej maszyny. Dodaj pierwszą poniżej.</div>{% else %}
+        <div class="table-responsive"><table class="table table-vcenter card-table"><tbody>
+            {% for f in fitments %}<tr>
+                <td>{{ f.targetLabel }}<div class="text-secondary small">{{ f.place.label }}{% if f.hasYearLimit %} · {{ f.yearsLabel }}{% endif %}</div></td>
+                <td><span class="badge {{ { confirmed: 'bg-green-lt', rejected: 'bg-red-lt', proposed: 'bg-yellow-lt' }[f.status] }}">{{ f.statusLabel }}</span>{% if f.decidedAt %}<div class="text-secondary small">{{ f.decidedBy }}, {{ f.decidedAt|date('d.m.Y') }}</div>{% endif %}</td>
+                <td>{% include 'admin/fitment/_decide.html.twig' with { hidden: { powrot: 'produkt' } } %}</td>
+            </tr>{% endfor %}
+        </tbody></table></div>{% endif %}
+        <form class="card-footer" method="post" action="{{ path('app_admin_fitment_add', { id: product.id }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4"><label class="form-label" for="f-target">Dodaj maszynę lub silnik</label><select class="form-select" id="f-target" name="target" required><option value="">— wybierz —</option>
+                    <optgroup label="Maszyny">{% for v in variants %}<option value="v:{{ v.id }}">{{ v.fullName }}{% if v.engine %} ({{ v.engine.fullName }}){% endif %}</option>{% endfor %}</optgroup>
+                    <optgroup label="Wszystkie maszyny z silnikiem">{% for e in engines %}<option value="e:{{ e.id }}">{{ e.fullName }}</option>{% endfor %}</optgroup>
+                    <optgroup label="Inne"><option value="u:0">Część uniwersalna</option></optgroup></select></div>
+                <div class="col-md-3"><label class="form-label" for="f-place">Rodzaj części</label><select class="form-select" id="f-place" name="place" required>{% for p in places %}<option value="{{ p.value }}"{{ fitments is not empty and fitments[0].place == p ? ' selected' }}>{{ p.label }}</option>{% endfor %}</select></div>
+                <div class="col-6 col-md-1"><label class="form-label" for="f-from">Od roku</label><input class="form-control" id="f-from" name="year_from" type="number" min="1900" max="2100"></div>
+                <div class="col-6 col-md-1"><label class="form-label" for="f-to">Do roku</label><input class="form-control" id="f-to" name="year_to" type="number" min="1900" max="2100"></div>
+                <div class="col-md-3"><label class="form-label" for="f-note">Uwaga dla klienta</label><input class="form-control" id="f-note" name="note" maxlength="255"></div>
+                <div class="col-12 d-flex gap-2"><button class="btn btn-success" name="status" value="confirmed">Pasuje</button><button class="btn btn-outline-danger" name="status" value="rejected">Nie pasuje</button></div>
+            </div>
+        </form>
+    </div></div>
+    <div class="col-12"><div class="card">
+        <div class="card-header"><div><h2 class="card-title">Części podobne</h2><div class="text-secondary small">Nie zamienniki. Klient zobaczy je razem z opisem różnicy.</div></div></div>
+        {% if similar is not empty %}<div class="table-responsive"><table class="table table-vcenter card-table"><tbody>
+            {% for s in similar %}<tr>
+                <td><a href="{{ path('app_admin_fitment_product', { id: s.similar.id }) }}">{{ s.similar.name }}</a><div class="text-secondary small">{{ s.similar.code }}</div></td><td>{{ s.difference }}</td>
+                <td class="text-end"><form method="post" action="{{ path('app_admin_similar_remove', { id: s.id }) }}"><input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}"><button class="btn btn-sm btn-ghost-danger">Usuń</button></form></td>
+            </tr>{% endfor %}
+        </tbody></table></div>{% endif %}
+        <form class="card-footer" method="post" action="{{ path('app_admin_similar_add', { id: product.id }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5"><label class="form-label" for="s-code">Część</label><select class="form-select" id="s-code" name="code" required><option value="">— wybierz —</option>{% for p in products %}{% if p.id != product.id %}<option value="{{ p.code }}">{{ p.code }} · {{ p.name }}</option>{% endif %}{% endfor %}</select></div>
+                <div class="col-md-5"><label class="form-label" for="s-diff">Czym się różni</label><input class="form-control" id="s-diff" name="difference" maxlength="255" required placeholder="np. węższy o 2 mm"></div>
+                <div class="col-md-2"><button class="btn btn-primary w-100">Dodaj</button></div>
+            </div>
+        </form>
+    </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = 'Dopasowanie części' %}
+{% block page %}
+<p class="text-secondary">Klient widzi „Pasuje” dopiero po Twoim potwierdzeniu. „Nie pasuje” ostrzega go przed pomyłką.</p>
+<div class="card">
+    <div class="card-header d-flex flex-wrap gap-3">
+        <ul class="nav nav-pills">
+            {% for key, label in statuses %}<li class="nav-item"><a class="nav-link{{ key == status ? ' active' }}" href="{{ path('app_admin_fitments', { status: key, maszyna: machine ? machine.slug : null }) }}">{{ label }} <span class="badge bg-secondary-lt ms-2">{{ counts[key]|default(0) }}</span></a></li>{% endfor %}
+        </ul>
+        <form class="ms-auto d-flex gap-2" method="get">
+            <input type="hidden" name="status" value="{{ status }}">
+            <select class="form-select" name="maszyna" aria-label="Maszyna" onchange="this.form.submit()">
+                <option value="">Wszystkie maszyny</option>
+                {% for v in variants %}<option value="{{ v.slug }}"{{ machine and machine.slug == v.slug ? ' selected' }}>{{ v.fullName }}</option>{% endfor %}
+            </select>
+            <noscript><button class="btn">Pokaż</button></noscript>
+        </form>
+    </div>
+    {% if fitments is empty %}
+        <div class="card-body text-secondary">{{ status == 'proposed' ? 'Wszystko sprawdzone.' : 'Brak pozycji.' }}</div>
+    {% else %}
+    <div class="table-responsive"><table class="table table-vcenter card-table">
+        <thead><tr><th>Część</th><th>Maszyna lub silnik</th><th>{{ status == 'proposed' ? 'Źródło' : 'Decyzja' }}</th><th></th></tr></thead>
+        <tbody>{% for f in fitments %}<tr>
+            <td><div class="d-flex align-items-center gap-3">
+                {% if f.product.images.first %}<img src="{{ f.product.images.first.path|imagine_filter('sylius_shop_product_small_thumbnail') }}" alt="" width="56" height="56" style="object-fit: contain">{% endif %}
+                <div><a class="fw-bold" href="{{ path('app_admin_fitment_product', { id: f.product.id }) }}">{{ f.product.name }}</a><div class="text-secondary small">{{ agrosello_attribute(f.product, 'nr_katalogowy') }} · {{ f.place.label }}</div></div>
+            </div></td>
+            <td>{{ f.targetLabel }}<div class="text-secondary small">{% if f.variant and f.variant.engine %}{{ f.variant.engine.fullName }}, {{ f.variant.engine.cylindersLabel }}{% endif %}{% if f.hasYearLimit %} {{ f.yearsLabel }}{% endif %}</div></td>
+            <td class="small text-secondary">{% if f.decidedAt %}{{ f.decidedBy }}<br>{{ f.decidedAt|date('d.m.Y') }}{% else %}{{ f.source }}{% endif %}</td>
+            <td>{% include 'admin/fitment/_decide.html.twig' with { hidden: { lista: status, maszyna: machine ? machine.slug : '' } } %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+</div>
+{% endblock %}

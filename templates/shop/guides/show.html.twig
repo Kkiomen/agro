@@ -1,0 +1,35 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% block title %}{{ guide.title }} | {{ parent() }}{% endblock %}
+{% block metatags %}{{ parent() }}<meta name="description" content="{{ guide.lead }}">{% endblock %}
+{% block content %}
+<div class="container as-section as-guide">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Poradniki', url: path('app_shop_guides') }, { label: guide.title }] } %}
+    <div class="row g-4 g-xl-5">
+        <article class="col-lg-8 as-guide__body">
+            <h1 class="as-section__title">{{ guide.title }}</h1>
+            <p class="as-guide__lead">{{ guide.lead }}</p>
+            {% include 'shop/guides/articles/' ~ slug ~ '.html.twig' %}
+            {% if guide.sources is defined %}
+                <section class="as-gsource" aria-labelledby="as-gsource-title">
+                    <h2 id="as-gsource-title">Skąd to wiemy</h2>
+                    <ul>
+                        {% for source in guide.sources %}
+                            <li><a href="{{ source[1] }}" target="_blank" rel="noopener nofollow">{{ source[0] }}</a>{% if source[2] == 'en' %} (po angielsku){% endif %}</li>
+                        {% endfor %}
+                    </ul>
+                    <p>Przypadek opisali użytkownicy forum, a my streściliśmy go własnymi słowami. Objaśnienia, kolejność sprawdzania i zasady bezpieczeństwa dodaliśmy od siebie. U Ciebie przyczyna może być inna. Pierwszeństwo ma instrukcja producenta maszyny.</p>
+                </section>
+            {% endif %}
+        </article>
+        <aside class="col-lg-4">
+            <div class="as-guide__aside">
+                <h2 class="h6 fw-bold">Nadal nie wiesz, co zamówić?</h2>
+                <p>Wyślij zdjęcie części lub tabliczki – dobierzemy ją za Ciebie.</p>
+                <a class="btn btn-cta w-100" href="{{ path('app_shop_part_inquiry', guide.part is defined ? { czesc: 'Szukam: ' ~ guide.part } : {}) }}">{{ ux_icon('tabler:camera') }} Dobierz po zdjęciu</a>
+                <h2 class="h6 fw-bold mt-4">Inne poradniki</h2>
+                <ul class="as-guide__more">{% for s, g in guides|filter((g, s) => s != slug) %}<li><a href="{{ path('app_shop_guide', { slug: s }) }}">{{ g.title }}</a></li>{% endfor %}</ul>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

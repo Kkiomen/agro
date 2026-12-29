@@ -1,0 +1,7 @@
+{# Szukanie czesci do jednej maszyny. Bez wariantu (maszyna wpisana recznie) szuka w calym sklepie. #}
+<form class="as-msearch" action="{{ path('app_shop_product_search') }}" method="get" role="search" data-as-suggest="{{ path('app_shop_product_suggest') }}">
+    {% if variant %}<input type="hidden" name="maszyna" value="{{ variant.slug }}">{% endif %}
+    <label for="ms-q">{{ variant ? 'Znajdź część do: ' ~ variant.fullName : 'Znajdź część' }}</label>
+    <div><input class="form-control form-control-lg" id="ms-q" type="search" name="q" value="{{ query|default('') }}" minlength="2" required autocomplete="off" placeholder="np. {{ variant and variant.engine and variant.engine.code != 'D-21' ? 'rurka od chłodzenia, filtr oleju' : 'pasek, łożysko' }}"><button class="btn btn-primary btn-lg" type="submit">Szukaj</button></div>
+    {% if not variant %}<small>Tę maszynę wpisano ręcznie, więc szukamy w całym sklepie. Przed zakupem <a href="{{ path('app_shop_part_inquiry') }}">zapytaj specjalistę</a>, czy część pasuje.</small>{% endif %}
+</form>

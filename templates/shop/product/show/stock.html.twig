@@ -1,0 +1,17 @@
+{% set product = hookable_metadata.context.product %}
+{% set variant = product|sylius_resolve_variant %}
+{% set a = agrosello_availability(variant) %}
+{% set remaining = agrosello_cutoff_remaining() %}
+<div class="as-bb as-bb--mid as-avail as-avail--{{ a.status|replace({'_': '-'}) }}">
+    <div class="as-avail__row">
+        {% include 'shop/product/stock_badge.html.twig' with { status: a.status, label: a.label } %}
+        {% if a.detail and a.status != 'out_of_stock' %}<span class="as-avail__detail">{{ ux_icon(a.status == 'out_of_stock' ? 'tabler:bell' : 'tabler:truck-delivery', { class: 'icon' }) }} {{ a.detail }}</span>{% endif %}
+    </div>
+    {% if a.status in ['in_stock', 'low_stock'] and remaining %}
+        <p class="as-avail__cutoff" data-as-cutoff="{{ agrosello_cutoff_time() }}">
+            Zamów w ciągu <strong data-as-cutoff-left>{{ remaining.h ? remaining.h ~ ' godz. ' }}{{ remaining.i }} min</strong> – wyślemy dziś.
+        </p>
+    {% elseif a.status == 'supplier' %}
+        <p class="as-avail__cutoff">Sprowadzamy z hurtowni – termin potwierdzimy SMS-em lub e-mailem po złożeniu zamówienia.</p>
+    {% endif %}
+</div>

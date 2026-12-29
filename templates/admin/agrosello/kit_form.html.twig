@@ -1,0 +1,25 @@
+{% extends 'admin/catalog/_layout.html.twig' %}
+{% set page_title = kit ? kit.name : 'Nowy zestaw serwisowy' %}
+{% set breadcrumbs = [{ label: 'Zestawy serwisowe', url: path('app_admin_kits') }] %}
+{% set v = form is not empty ? form : (kit ? { name: kit.name, slug: kit.slug, description: kit.description, interval: kit.interval, discount: kit.discountPercent, position: kit.position, enabled: kit.enabled, machine: kit.machine ? kit.machine.id } : { enabled: true, discount: 5, position: 0 }) %}
+{% block page %}
+{% for e in errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+<form class="card" method="post">
+    <input type="hidden" name="_token" value="{{ csrf_token(csrf_id) }}">
+    <div class="card-body"><div class="row g-3">
+        <div class="col-md-6"><label class="form-label required" for="k-name">Nazwa</label><input class="form-control" id="k-name" name="name" value="{{ v.name|default('') }}" required placeholder="np. Przegląd MTZ-82 – co 500 mth"></div>
+        <div class="col-md-3"><label class="form-label" for="k-int">Kiedy</label><input class="form-control" id="k-int" name="interval" value="{{ v.interval|default('') }}" placeholder="co 500 mth"></div>
+        <div class="col-md-3"><label class="form-label" for="k-disc">Rabat za komplet [%]</label><input class="form-control" id="k-disc" name="discount" type="number" step="0.5" min="0" max="50" value="{{ v.discount|default(0) }}"></div>
+        <div class="col-md-6"><label class="form-label" for="k-machine">Maszyna</label><select class="form-select" id="k-machine" name="machine"><option value="">— uniwersalny —</option>{% for m in machines %}<option value="{{ m.id }}" {{ v.machine|default('') == m.id ? 'selected' }}>{{ m.fullName }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label" for="k-slug">Adres</label><input class="form-control" id="k-slug" name="slug" value="{{ v.slug|default('') }}" placeholder="z nazwy"></div>
+        <div class="col-md-2"><label class="form-label" for="k-pos">Kolejność</label><input class="form-control" id="k-pos" name="position" type="number" value="{{ v.position|default(0) }}"></div>
+        <div class="col-12"><label class="form-label" for="k-desc">Opis</label><textarea class="form-control" id="k-desc" name="description" rows="2">{{ v.description|default('') }}</textarea></div>
+        <div class="col-12"><label class="form-label required" for="k-items">Części (kod produktu i ilość, jedna w linii)</label><textarea class="form-control font-monospace" id="k-items" name="items" rows="8" required placeholder="DEMO-002 1&#10;DEMO-007 2">{{ items_text }}</textarea><div class="form-hint">Rabat naliczamy w koszyku tylko, gdy klient ma wszystkie części zestawu w tych ilościach.</div></div>
+        <div class="col-12"><label class="form-check"><input class="form-check-input" type="checkbox" name="enabled" value="1" {{ v.enabled|default(false) ? 'checked' }}><span class="form-check-label">Widoczny w sklepie</span></label></div>
+    </div></div>
+    <div class="card-footer d-flex justify-content-between">
+        {% if kit %}<button class="btn btn-outline-danger" type="submit" name="action" value="delete" formnovalidate onclick="return confirm('Usunąć zestaw?')">Usuń</button>{% else %}<span></span>{% endif %}
+        <button class="btn btn-primary" type="submit" name="action" value="save">Zapisz</button>
+    </div>
+</form>
+{% endblock %}

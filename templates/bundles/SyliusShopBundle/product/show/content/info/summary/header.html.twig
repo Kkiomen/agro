@@ -1,0 +1,26 @@
+{% set product = hookable_metadata.context.product %}
+{% set producer = agrosello_attribute(product, 'producent') %}
+
+{# Telefon: zdjecie nad tytulem (galeria w lewej kolumnie jest widoczna od lg). #}
+{% if product.images|length > 1 %}
+    <div class="as-pdp__mgallery d-lg-none">
+        {% include 'shop/product/show/gallery.html.twig' with { product, uid: 'telefon' } only %}
+    </div>
+{% else %}
+    <div class="as-pdp__mimage d-lg-none" data-as-gallery>
+        {% if product.images.first %}
+            <a class="as-pdp__mlink" href="{{ product.images.first.path|imagine_filter('sylius_shop_product_original') }}" data-as-gallery-open aria-label="Powiększ zdjęcie: {{ product.name }}">
+                <img src="{{ product.images.first.path|imagine_filter('sylius_shop_product_large_thumbnail') }}" alt="{{ product.name }}" width="600" height="450" loading="eager">
+            </a>
+        {% else %}
+            {% include 'shop/product/placeholder.html.twig' %}
+        {% endif %}
+    </div>
+{% endif %}
+
+<div class="as-pdp__eyebrow">
+    {% if product.partQuality %}<span class="as-quality as-quality--{{ product.partQuality }}">{{ product.partQualityLabel }}</span>{% endif %}
+    {% if producer %}<span class="as-pdp__brand">{{ producer }}</span>{% endif %}
+    <span class="as-pdp__sku">Kod: <span class="as-mono">{{ product.code }}</span></span>
+</div>
+<h1 class="as-pdp__title text-break" {{ sylius_test_html_attribute('product-name', product.name) }}>{{ product.name }}</h1>

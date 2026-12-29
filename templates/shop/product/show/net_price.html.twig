@@ -1,0 +1,5 @@
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+{% set net = agrosello_net_price(hookable_metadata.context.variant|default(null)) %}
+{% if net is not null %}
+    <div class="as-net">{{ money.convertAndFormat(net) }} netto <span>· cena brutto zawiera 23% VAT</span></div>
+{% endif %}

@@ -1,0 +1,9 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% set prefixes = ['sylius_shop.product.index'] %}
+
+{% block title %}{% set category = agrosello_category_name() %}{{ category ? category ~ ' | ' }}{{ parent() }}{% endblock %}
+
+{% block content %}
+    {% hook 'sylius_shop.product.index' with { products, resources } %}
+{% endblock %}

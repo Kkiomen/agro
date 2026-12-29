@@ -1,0 +1,60 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% import '@SyliusShop/shared/pagination/pagination.html.twig' as pagination %}
+
+{% block title %}{{ query ? 'Wyniki dla „' ~ query ~ '”' : 'Szukaj części' }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section as-search-page">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('sylius_shop_homepage') }}">{{ 'sylius.ui.home'|trans }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Wyszukiwanie</li>
+        </ol>
+    </nav>
+
+    {% if products is null %}
+        <h1 class="as-section__title">Szukaj części</h1>
+        <p class="text-body-secondary">Wpisz co najmniej {{ min_query_length }} znaki: nazwę części, numer katalogowy, numer OEM albo model maszyny.</p>
+    {% else %}
+        <h1 class="as-section__title">Wyniki dla „{{ query }}”</h1>
+        <p class="text-body-secondary mb-3">Znaleziono: {{ products.nbResults }}</p>
+
+        {% if machine %}{% include 'shop/finder/_search.html.twig' with { variant: machine, query: query } only %}{% endif %}
+
+        {% if variants is not empty %}
+            <div class="as-understood">
+                {% if relaxed %}
+                    <p>{{ ux_icon('tabler:alert-triangle', { class: 'icon' }) }} Nie mamy potwierdzonej części do <strong>{{ variants|map(v => v.fullName)|join(' ani ') }}</strong>. Poniżej części o tej nazwie do innych maszyn. <a href="{{ path('app_shop_part_inquiry', { maszyna: variants[0].fullName, }) }}">Zapytaj specjalistę</a></p>
+                {% elseif universal %}
+                    <p>{{ ux_icon('tabler:info-circle', { class: 'icon' }) }} To części <strong>uniwersalne</strong>. Dobierz je po wymiarach lub numerze, nie po modelu maszyny.</p>
+                {% elseif variants|length > 1 %}
+                    <p><strong>Jaki masz silnik?</strong> Ten model ma dwie wersje i części nie zawsze są wymienne.</p>
+                {% else %}
+                    <p>{{ ux_icon('tabler:tractor', { class: 'icon' }) }} Pokazujemy części do: <strong>{{ variants[0].fullName }}</strong></p>
+                {% endif %}
+                {% if not relaxed and not universal %}<div class="as-understood__links">
+                    {% for v in variants %}<a class="btn btn-outline-primary" href="{{ variants|length > 1 ? path('app_shop_product_search', { q: query, maszyna: v.slug }) : path('app_shop_finder_machine', { slug: v.slug }) }}">{{ variants|length > 1 ? v.fullName ~ (v.engine ? ' – ' ~ v.engine.fullName ~ ', ' ~ v.engine.cylindersLabel) : 'Wszystkie części do tej maszyny' }}</a>{% endfor %}
+                </div>{% endif %}
+            </div>
+        {% endif %}
+
+        {% if products.nbResults > 0 %}
+            <div class="products-grid">
+                {% for product in products.currentPageResults %}
+                    {{ component('sylius_shop:product:card', { product: product, template: '@SyliusShop/product/common/card.html.twig' }) }}
+                {% endfor %}
+            </div>
+            <div class="mt-5">{{ pagination.simple(products) }}</div>
+        {% else %}
+            <div class="as-empty">
+                {{ ux_icon('tabler:search', { class: 'as-empty__icon' }) }}
+                <h2 class="h5">Nic nie znaleźliśmy</h2>
+                <p>Sprawdź pisownię albo wpisz sam numer bez spacji i myślników. Możesz też zadzwonić, a dobierzemy część po modelu maszyny.</p>
+                {% if sylius.channel.contactPhoneNumber %}
+                    <a class="btn btn-cta" href="tel:{{ sylius.channel.contactPhoneNumber|replace({' ': ''}) }}">{{ ux_icon('tabler:phone') }} {{ sylius.channel.contactPhoneNumber }}</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

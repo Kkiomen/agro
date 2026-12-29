@@ -1,0 +1,16 @@
+{% set form = hookable_metadata.context.form %}
+{% set customer = hookable_metadata.context.resource|default(null) %}
+<div class="card mb-3">
+    <div class="card-header"><h3 class="card-title">Firma i warunki (AgroSello)</h3></div>
+    <div class="card-body">
+        {% if customer and customer.b2bRequestedAt and not customer.group %}
+            <div class="alert alert-warning">Wniosek o konto firmowe z {{ customer.b2bRequestedAt|date('d.m.Y H:i') }} – sprawdź NIP i przypisz klienta do grupy (pole „Grupa”), aby przyznać ceny firmowe.</div>
+        {% endif %}
+        <div class="row">
+            <div class="col-md-8">{{ form_row(form.companyName) }}</div>
+            <div class="col-md-4">{{ form_row(form.companyNip) }}</div>
+            <div class="col-md-6">{{ form_row(form.paymentTermDays) }}</div>
+            <div class="col-md-6">{{ form_row(form.creditLimit) }}</div>
+        </div>
+    </div>
+</div>

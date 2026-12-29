@@ -1,0 +1,35 @@
+{# Pytania i odpowiedzi o produkt. #}
+{% set product = hookable_metadata.context.product %}
+{% set questions = agrosello_product_questions(product) %}
+<section class="as-psec as-qa" id="pytania" aria-labelledby="qa-title">
+    <h2 id="qa-title" class="as-psec__title">Pytania o tę część {% if questions is not empty %}<span class="as-psec__count">{{ questions|length }}</span>{% endif %}</h2>
+    {% if questions is empty %}
+        <p class="as-psec__lead">Nikt jeszcze nie pytał. Nie masz pewności, czy pasuje? Zapytaj – odpowiadamy zwykle w ciągu dnia roboczego.</p>
+    {% else %}
+        <ul class="as-qa__list" role="list">
+            {% for q in questions %}
+                <li class="as-qa__item">
+                    <p class="as-qa__q"><span class="as-qa__tag">P</span><span>{{ q.question }} <small>{{ q.authorName }}, {{ q.createdAt|date('d.m.Y') }}</small></span></p>
+                    <p class="as-qa__a"><span class="as-qa__tag as-qa__tag--a">O</span><span>{{ q.answer|nl2br }} <small>Odpowiedź AgroSello</small></span></p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <details class="as-qa__ask"{{ questions is empty ? ' open' }}>
+        <summary class="btn btn-outline-secondary">{{ ux_icon('tabler:message-plus') }} Zadaj pytanie o tę część</summary>
+        <form class="as-qa__form" method="post" action="{{ path('app_shop_product_question', { code: product.code }) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('agrosello_product_question') }}">
+            <div class="as-hp" aria-hidden="true"><label>Strona www <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <label class="form-label" for="qa-q">Pytanie</label>
+            <textarea class="form-control mb-3" id="qa-q" name="question" rows="3" required minlength="10" maxlength="2000" placeholder="np. Czy pasuje do MTZ-82 z 1985 r. z silnikiem D-240?"></textarea>
+            <div class="row g-3">
+                <div class="col-sm-6"><label class="form-label" for="qa-n">Imię</label><input class="form-control" id="qa-n" name="name" required maxlength="80" autocomplete="given-name"></div>
+                <div class="col-sm-6"><label class="form-label" for="qa-e">E-mail</label><input class="form-control" id="qa-e" name="email" type="email" required autocomplete="email" aria-describedby="qa-e-hint"></div>
+            </div>
+            <div class="as-qa__foot">
+                <p class="form-text m-0" id="qa-e-hint">E-mail nie będzie widoczny – wyślemy na niego odpowiedź.</p>
+                <button class="btn btn-primary" type="submit">Wyślij pytanie</button>
+            </div>
+        </form>
+    </details>
+</section>

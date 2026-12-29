@@ -1,0 +1,35 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% import '@SyliusShop/shared/macro/money.html.twig' as money %}
+
+{% block title %}Zestawy serwisowe | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section as-kits">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Zestawy serwisowe' }] } %}
+    <h1 class="as-section__title mb-1">Zestawy serwisowe</h1>
+    <p class="text-body-secondary">Wszystko do przeglądu w jednym koszyku – filtry, uszczelki i drobnica dobrane do maszyny. Zestaw kupiony w komplecie jest tańszy niż części osobno.</p>
+
+    {% if kits is empty %}
+        <div class="as-empty">{{ ux_icon('tabler:package', { class: 'as-empty__icon' }) }}<p>Przygotowujemy zestawy. Potrzebujesz kompletu na przegląd już teraz? <a href="{{ path('app_shop_part_inquiry') }}">Napisz, do jakiej maszyny</a>.</p></div>
+    {% else %}
+        <ul class="as-kits__grid" role="list">
+            {% for kit in kits %}
+                {% set total = agrosello_kit_total(kit) %}
+                <li class="as-kit">
+                    <a class="as-kit__link" href="{{ path('app_shop_kit', { slug: kit.slug }) }}">
+                        <span class="as-kit__machine">{{ kit.machine ? kit.machine.fullName : 'Uniwersalny' }}</span>
+                        <span class="as-kit__name">{{ kit.name }}</span>
+                        {% if kit.interval %}<span class="as-kit__interval">{{ ux_icon('tabler:clock') }} {{ kit.interval }}</span>{% endif %}
+                        <span class="as-kit__count">{{ kit.items|length }} {{ kit.items|length == 1 ? 'część' : (kit.items|length < 5 ? 'części' : 'części') }}</span>
+                        <span class="as-kit__price">
+                            {% if kit.discountPercent > 0 %}<del>{{ money.convertAndFormat(total.regular) }}</del>{% endif %}
+                            <strong>{{ money.convertAndFormat(total.final) }}</strong>
+                            {% if kit.discountPercent > 0 %}<span class="as-kit__save">−{{ kit.discountPercent|number_format(kit.discountPercent == kit.discountPercent|round ? 0 : 1, ',') }}%</span>{% endif %}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

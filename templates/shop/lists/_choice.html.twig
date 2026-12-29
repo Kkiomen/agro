@@ -1,0 +1,4 @@
+{# Jedna lista do wyboru w okienku; bez "list" - pusty wzor dla skryptu. #}
+{% set list = list|default(null) %}
+{% set for_whom = list ? [list.clientName, list.vehicle]|filter(v => v)|join(' · ') : '' %}
+<li><button type="submit" name="list" value="{{ list ? list.id }}"><span><strong>{{ list ? list.name }}</strong><small>{{ list and for_whom|replace({' · ': ' – '}) != list.name ? for_whom }}</small></span>{{ ux_icon('tabler:plus') }}</button></li>

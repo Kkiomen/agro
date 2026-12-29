@@ -1,0 +1,39 @@
+{# Najwazniejsze dane do identyfikacji czesci - reszta w sekcji "Numery i dopasowanie" (lewa kolumna). #}
+{% set product = hookable_metadata.context.product %}
+{% set catalog_no = agrosello_attribute(product, 'nr_katalogowy') %}
+{% set machines = agrosello_fitting_machines(product)|filter(m => m.fit.state != 'not') %}
+{% set fits = agrosello_fitments(product) is empty ? agrosello_attribute(product, 'pasuje_do') : null %}
+{% set numbers = agrosello_part_numbers(product) %}
+{% set other = 0 %}{% for list in numbers %}{% set other = other + list|length %}{% endfor %}
+{% set key_label = 'Nr katalogowy' %}
+{% if not catalog_no and numbers is not empty %}
+    {% set key_label = numbers|keys|first %}
+    {% set catalog_no = (numbers|first|first).number %}
+    {% set other = other - 1 %}
+{% endif %}
+
+{% if catalog_no or other > 0 %}
+    <div class="as-keyno">
+        {% if catalog_no %}
+            <span class="as-keyno__label">{{ key_label }}</span>
+            <span class="as-keyno__value as-mono">{{ catalog_no }}</span>
+            <button type="button" class="as-copy" data-as-copy="{{ catalog_no }}" aria-label="Kopiuj numer {{ catalog_no }}" title="Kopiuj numer">{{ ux_icon('tabler:copy') }}<span class="as-copy__done" aria-hidden="true">Skopiowano</span></button>
+        {% endif %}
+        {% if other > 0 %}
+            <a class="as-keyno__more" href="#numery">+ {{ other }} {{ other == 1 ? 'inny numer' : (other % 10 in [2, 3, 4] and other % 100 not in [12, 13, 14] ? 'inne numery' : 'innych numerów') }}</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% if machines is not empty %}
+    <div class="as-fits">
+        <span class="as-fits__label">{{ ux_icon('tabler:tractor', { class: 'icon' }) }} Pasuje do</span>
+        {% for m in machines|slice(0, 3) %}<span class="as-fits__chip">{{ m.variant.fullName }}</span>{% endfor %}
+        {% if machines|length > 3 %}<a class="as-fits__chip" href="#numery">+ {{ machines|length - 3 }}</a>{% endif %}
+    </div>
+{% elseif fits %}
+    <div class="as-fits">
+        <span class="as-fits__label">{{ ux_icon('tabler:tractor', { class: 'icon' }) }} Pasuje do</span>
+        {% for item in fits|split(',') %}<span class="as-fits__chip">{{ item|trim }}</span>{% endfor %}
+    </div>
+{% endif %}

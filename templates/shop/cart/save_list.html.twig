@@ -1,0 +1,9 @@
+{# Sam przycisk: jestesmy wewnatrz formularza koszyka, wiec formularz listy jest w okienku obok (save_list_modal). #}
+{% set cart = hookable_metadata.context.cart %}
+{% if cart.items is not empty %}
+    {% if app.user %}
+        <button type="button" class="as-listlink" data-bs-toggle="modal" data-bs-target="#zapisz-koszyk">{{ ux_icon('tabler:clipboard-list') }} Zapisz koszyk jako listę zakupową</button>
+    {% else %}
+        <a class="as-listlink" href="{{ path('app_shop_lists') }}">{{ ux_icon('tabler:clipboard-list') }} Zapisz koszyk jako listę zakupową</a>
+    {% endif %}
+{% endif %}

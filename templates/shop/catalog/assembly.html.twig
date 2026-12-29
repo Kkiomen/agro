@@ -1,0 +1,146 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}{{ assembly.name }} – {{ machine.name }} – katalog części | {{ parent() }}{% endblock %}
+
+{% block content %}
+{% set positions = assembly.positions %}
+{% set linked = assembly.linkedPartsCount %}
+{% set inline = agrosello_inline_diagram(assembly.diagram) %}
+<div class="container as-section as-catalog as-assembly">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [
+        { label: 'Katalogi części', url: path('app_shop_catalog_index') },
+        { label: machine.name, url: path('app_shop_catalog_machine', { machineSlug: machine.slug }) },
+        { label: assembly.name }
+    ] } %}
+
+    <header class="as-ahead">
+        <div>
+            <p class="as-ahead__machine"><span class="as-ahead__badge">{{ machine.badge }}</span> {{ machine.name }}{% if assembly.drawingNumber %} · tablica {{ assembly.groupNumber }} · <span class="as-mono">{{ assembly.drawingNumber }}</span>{% elseif assembly.groupNumber %} · grupa {{ assembly.groupNumber }}{% endif %}</p>
+            <h1 class="as-ahead__title">{{ assembly.name }}</h1>
+        </div>
+        <nav class="as-ahead__nav" aria-label="Inne zespoły">
+            {% if previous %}
+                <a class="as-ahead__step" href="{{ path('app_shop_catalog_assembly', { machineSlug: machine.slug, assemblySlug: previous.slug }) }}" title="Poprzedni: {{ previous.name }}">{{ ux_icon('tabler:chevron-left') }}<span class="visually-hidden">Poprzedni zespół: {{ previous.name }}</span></a>
+            {% endif %}
+            <a class="as-ahead__all" href="{{ path('app_shop_catalog_machine', { machineSlug: machine.slug }) }}">{{ ux_icon('tabler:layout-grid') }} Wszystkie zespoły</a>
+            {% if next %}
+                <a class="as-ahead__step" href="{{ path('app_shop_catalog_assembly', { machineSlug: machine.slug, assemblySlug: next.slug }) }}" title="Następny: {{ next.name }}">{{ ux_icon('tabler:chevron-right') }}<span class="visually-hidden">Następny zespół: {{ next.name }}</span></a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <div class="as-viewer{{ positions|length > 25 ? ' as-viewer--dense' }}" data-as-viewer>
+        {# --- Rysunek --- #}
+        <div class="as-dg" data-as-diagram>
+            <div class="as-dg__toolbar" role="toolbar" aria-label="Rysunek">
+                <button type="button" class="as-dg__tool" data-as-zoom="in" title="Powiększ">{{ ux_icon('tabler:zoom-in') }}<span class="visually-hidden">Powiększ</span></button>
+                <button type="button" class="as-dg__tool" data-as-zoom="out" title="Pomniejsz">{{ ux_icon('tabler:zoom-out') }}<span class="visually-hidden">Pomniejsz</span></button>
+                <button type="button" class="as-dg__tool" data-as-zoom="fit" title="Dopasuj">{{ ux_icon('tabler:focus-centered') }}<span class="visually-hidden">Dopasuj rysunek</span></button>
+                <button type="button" class="as-dg__tool" data-as-fullscreen title="Pełny ekran">{{ ux_icon('tabler:maximize') }}<span class="visually-hidden">Pełny ekran</span></button>
+                <span class="as-dg__hint" data-as-hint>Kliknij numer{{ inline ? ' lub część' }} · Ctrl + kółko: powiększanie</span>
+            </div>
+            <div class="as-dg__stage" data-as-stage tabindex="-1">
+                <div class="as-dg__canvas" data-as-canvas>
+                    {% if inline %}
+                        <div class="as-dg__img as-dg__img--inline" role="img" aria-label="Rysunek zespołu {{ assembly.name }} ({{ machine.name }}) z numerami pozycji">{{ inline|raw }}</div>
+                    {% else %}
+                        <img class="as-dg__img" src="{{ asset(assembly.diagram) }}" alt="Rysunek zespołu {{ assembly.name }} ({{ machine.name }}) z numerami pozycji" width="1000" height="640" draggable="false">
+                    {% endif %}
+                    {% set hot_seen = [] %}
+                    {% for position in positions %}
+                        {% for spot in position.spots %}
+                            {# Kilka czesci pod jednym numerem w tym samym miejscu = jeden odnosnik. #}
+                            {% set hot_key = position.number ~ '@' ~ spot[0] ~ ':' ~ spot[1] %}
+                            {% if hot_key not in hot_seen %}
+                                <button type="button" class="as-hot{{ position.product ? ' as-hot--shop' }}" style="left: {{ spot[0] }}%; top: {{ spot[1] }}%;"
+                                        data-as-hot="{{ position.number }}" aria-label="Pozycja {{ position.number }}: {{ position.name }}">{{ position.number }}</button>
+                                {% set hot_seen = hot_seen|merge([hot_key]) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+            <p class="as-dg__legend">
+                <span><i class="as-hot as-hot--legend as-hot--shop" aria-hidden="true"></i> część dostępna w sklepie</span>
+                <span><i class="as-hot as-hot--legend" aria-hidden="true"></i> zapytaj o dostępność</span>
+            </p>
+        </div>
+
+        {# --- Karta wybranej czesci --- #}
+        <aside class="as-viewer__side" data-as-side>
+            <div class="as-pcard-wrap" data-as-card aria-live="polite" hidden></div>
+            <div class="as-pcard as-pcard--empty" data-as-card-empty>
+                {{ ux_icon('tabler:pointer', { 'aria-hidden': 'true' }) }}
+                <p><strong>Wybierz część na rysunku</strong>Kliknij numer albo samą część. Tu zobaczysz jej numer, ilość i zamówienie.</p>
+            </div>
+            {% if assembly.completeProduct %}
+                {% set complete = assembly.completeProduct %}
+                <div class="as-complete">
+                    <span class="as-complete__icon" aria-hidden="true">{{ ux_icon('tabler:package') }}</span>
+                    <div class="as-complete__text">
+                        <span class="as-complete__label">Zespół kompletny</span>
+                        <a class="as-complete__name" href="{{ path('sylius_shop_product_show', { slug: complete.slug, _locale: complete.translation.locale }) }}">{{ complete.name }}</a>
+                    </div>
+                    {% include 'shop/catalog/_buy.html.twig' with { product: complete, uid: 'complete', quantity: 1 } %}
+                </div>
+            {% endif %}
+            {% if assembly.note %}<p class="as-note">{{ ux_icon('tabler:info-circle') }} {{ assembly.note }}</p>{% endif %}
+        </aside>
+
+        {# --- Tabela czesci w ukladzie katalogu producenta --- #}
+        <section class="as-parts" aria-labelledby="as-parts-title">
+            <div class="as-parts__head">
+                <h2 class="as-parts__title" id="as-parts-title">Części <span>{{ positions|length }}</span></h2>
+                {% if linked > 0 %}
+                    <label class="as-switch"><input type="checkbox" data-as-only-shop> W sklepie ({{ linked }})</label>
+                {% endif %}
+                <div class="as-parts__filter">
+                    <label for="as-parts-q" class="visually-hidden">Filtruj części</label>
+                    {{ ux_icon('tabler:search', { 'aria-hidden': 'true' }) }}
+                    <input id="as-parts-q" type="search" placeholder="Nazwa, numer rysunku lub norma" autocomplete="off" data-as-parts-filter>
+                </div>
+            </div>
+
+            {% set has_additional = positions|filter(p => p.additionalNumbers)|length > 0 %}
+            {% set has_standard = positions|filter(p => p.standard)|length > 0 %}
+            <table class="as-sheet">
+                <thead>
+                    <tr>
+                        <th scope="col">Nr na rys.</th>
+                        <th scope="col">Nr rysunku lub normy</th>
+                        {% if has_additional %}<th scope="col">Dodatkowe numery</th>{% endif %}
+                        {% if has_standard %}<th scope="col">Norma</th>{% endif %}
+                        <th scope="col">Nazwa części</th>
+                        <th scope="col" class="as-sheet__qty">Ilość</th>
+                        <th scope="col">Uwagi</th>
+                        <th scope="col"><span class="visually-hidden">Zamówienie</span></th>
+                    </tr>
+                </thead>
+                <tbody data-as-list>
+                    {% set seen = [] %}
+                    {% for position in positions %}
+                        {% set ask_url = path('app_shop_part_inquiry', { maszyna: machine.brand ~ ' ' ~ machine.name, czesc: position.name ~ (position.oemNumber ? ', nr ' ~ position.oemNumber) ~ ' (' ~ assembly.name ~ ', poz. ' ~ position.number ~ ')' }) %}
+                        <tr class="as-row{{ position.product ? ' as-part--shop' }}"{% if position.number not in seen %} id="poz-{{ position.number }}"{% endif %} data-as-part="{{ position.number }}"
+                            data-text="{{ [position.number, position.name, position.oemNumber, position.additionalNumbers, position.standard, position.note, position.product ? position.product.name : '']|join(' ')|lower }}">
+                            <td class="as-sheet__num"><button type="button" class="as-part__num" data-as-select="{{ position.number }}" aria-label="Pokaż pozycję {{ position.number }} na rysunku">{{ position.number }}</button></td>
+                            <td class="as-mono" data-label="Nr rysunku lub normy">{{ position.oemNumber }}</td>
+                            {% if has_additional %}<td class="as-mono" data-label="Dodatkowe numery">{{ position.additionalNumbers }}</td>{% endif %}
+                            {% if has_standard %}<td class="as-mono" data-label="Norma">{{ position.standard }}</td>{% endif %}
+                            <td class="as-sheet__name">{% if position.product %}<a class="as-part__name" href="{{ path('sylius_shop_product_show', { slug: position.product.slug, _locale: position.product.translation.locale }) }}">{{ position.name }}</a>{% else %}<span class="as-part__name">{{ position.name }}</span>{% endif %}</td>
+                            <td class="as-sheet__qty" data-label="Ilość">{{ position.quantity }}</td>
+                            <td data-label="Uwagi">{{ position.note }}</td>
+                            <td class="as-sheet__buy">
+                                {% include 'shop/catalog/_buy.html.twig' with { product: position.product, uid: 'p' ~ loop.index, quantity: position.quantity, fragment: 'poz-' ~ position.number, ask_url } %}
+                                <template>{% include 'shop/catalog/_part_card.html.twig' with { position, uid: loop.index, ask_url } %}</template>
+                            </td>
+                        </tr>
+                        {% set seen = seen|merge([position.number]) %}
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="as-filter-empty" data-as-parts-empty hidden>Brak części pasujących do filtra.</p>
+            {% if machine.description %}<p class="as-sheet__source">{{ machine.description }}</p>{% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

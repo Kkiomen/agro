@@ -1,0 +1,40 @@
+{% set form = hookable_metadata.context.form %}
+{% set product = hookable_metadata.context.resource %}
+<div class="tab-pane" id="product-agrosello-parts" role="tabpanel" tabindex="0">
+    <div class="card mb-3">
+        <div class="card-header"><h2 class="card-title">Numery i zamienniki</h2></div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">{{ form_row(form.partQuality) }}</div>
+                <div class="col-md-6">{{ form_row(form.interchangeGroup) }}</div>
+            </div>
+            {{ form_row(form.partNumbersText) }}
+            <div class="row">
+                <div class="col-md-6">{{ form_row(form.coreDeposit) }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-header"><h2 class="card-title">Wymiary (wyszukiwarka po wymiarach)</h2></div>
+        <div class="card-body">
+            <p class="text-secondary">Uzupełnij dla łożysk, simmeringów, oringów, pasów i węży – klient znajdzie część po wymiarach zmierzonych suwmiarką.</p>
+            <div class="row">
+                <div class="col-md-3">{{ form_row(form.dimInner) }}</div>
+                <div class="col-md-3">{{ form_row(form.dimOuter) }}</div>
+                <div class="col-md-3">{{ form_row(form.dimWidth) }}</div>
+                <div class="col-md-3">{{ form_row(form.dimLength) }}</div>
+            </div>
+        </div>
+    </div>
+    {% if form.variant is defined %}
+        <div class="card mb-3">
+            <div class="card-header"><h2 class="card-title">Dostępność u dostawcy</h2></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">{{ form_row(form.variant.supplierOnHand) }}</div>
+                    <div class="col-md-6">{{ form_row(form.variant.supplierLeadDays) }}</div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>

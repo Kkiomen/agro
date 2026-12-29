@@ -1,0 +1,4 @@
+<span class="as-price{% if has_discount %} as-price--promo{% endif %}" {{ sylius_test_html_attribute('product-price') }}>{{ price }}</span>
+{% if has_discount %}
+    <del class="as-price__old" {{ sylius_test_html_attribute('product-original-price') }}>{{ original_price }}</del>
+{% endif %}

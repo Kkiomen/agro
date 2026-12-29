@@ -1,0 +1,18 @@
+{% set key = hookable_metadata.configuration.test_attribute|default('latest-products') %}
+<section class="container as-list" id="{{ hookable_metadata.configuration.anchor|default(key) }}" aria-labelledby="{{ key }}-heading">
+    <div class="as-list__head">
+        <h2 class="as-list__title" id="{{ key }}-heading">{{ hookable_metadata.configuration.title|default('sylius.ui.latest_products')|trans }}</h2>
+        <a class="as-list__more" href="{{ path('app_shop_product_search') }}">Wyszukaj część {{ ux_icon('tabler:arrow-right') }}</a>
+    </div>
+    <div {{ sylius_test_html_attribute(key) }}>
+        {% if latest_products|length > 0 %}
+            <div class="products-grid as-grid">
+                {% for product in latest_products %}
+                    {{ component('sylius_shop:product:card', { product: product, template: hookable_metadata.configuration.product_template|default('@SyliusShop/product/common/card.html.twig'), hookableMetadata: hookable_metadata }) }}
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="as-list__empty">Wkrótce pokażemy tu produkty. Tymczasem skorzystaj z wyszukiwarki albo kategorii powyżej.</p>
+        {% endif %}
+    </div>
+</section>

@@ -1,0 +1,53 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}{{ system.label }} – {{ variant.fullName }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section">
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Dobierz część', url: path('app_shop_finder') }, { label: variant.fullName, url: path('app_shop_finder_machine', { slug: variant.slug }) }, { label: system.label }] } %}
+    {% include 'shop/finder/_header.html.twig' %}
+
+    <nav class="as-systabs" aria-label="Układy">
+        {% for s in systems %}<a href="{{ path('app_shop_finder_system', { slug: variant.slug, system: s.value }) }}"{% if s == system %} class="is-active" aria-current="page"{% endif %}>{{ ux_icon(s.icon, { class: 'icon' }) }} {{ s.label }}</a>{% endfor %}
+    </nav>
+
+    {% set has_scheme = system.value == 'chlodzenie' and places is not empty %}
+    <div class="as-sysgrid{{ has_scheme ? ' as-sysgrid--scheme' }}">
+        {% if has_scheme %}
+            <aside class="as-sysgrid__scheme">
+                <h2 class="as-wizard__title">Kliknij część na schemacie</h2>
+                {% include 'shop/finder/_cooling.html.twig' %}
+                <p class="as-scheme__caption">Schemat poglądowy. Układ części w Twojej maszynie może się różnić.</p>
+            </aside>
+        {% endif %}
+
+        <div class="as-sysgrid__list">
+            {% if places is empty %}
+                <p>Nie mamy jeszcze potwierdzonych części tego układu do {{ variant.fullName }}.</p>
+            {% elseif not has_scheme and places|length > 1 %}
+                <div class="as-placechips">{% for key, fitments in places %}<a href="#{{ key }}">{{ fitments[0].place.label }}</a>{% endfor %}</div>
+            {% endif %}
+
+            {% for key, fitments in places %}
+                <section class="as-place" id="{{ key }}" data-as-place="{{ key }}">
+                    <h3>{{ fitments[0].place.label }}{% if fitments|length > 1 %} <small>{{ fitments|length }} do wyboru</small>{% endif %}</h3>
+                    <ul role="list">{% for f in fitments %}{% include 'shop/finder/_row.html.twig' with { product: f.product, note: f.hasYearLimit ? (f.note ? f.note ~ ' ' : '') ~ 'Tylko ' ~ f.yearsLabel ~ '.' : f.note } only %}{% endfor %}</ul>
+                </section>
+            {% endfor %}
+
+            {% if universal is not empty %}
+                <section class="as-place as-place--universal" id="uniwersalne">
+                    <h3>Uniwersalne <small>dobierz po wymiarach</small></h3>
+                    <ul role="list">{% for p in universal %}{% include 'shop/finder/_row.html.twig' with { product: p, note: null } only %}{% endfor %}</ul>
+                </section>
+            {% endif %}
+
+            <div class="as-askbox">
+                {{ ux_icon('tabler:camera', { class: 'as-askbox__icon' }) }}
+                <div><strong>Nie wiesz, która to część?</strong><span>Zrób zdjęcie starej. Specjalista dobierze właściwą do {{ variant.fullName }}.</span></div>
+                <a class="btn btn-primary" href="{{ path('app_shop_part_inquiry', { maszyna: variant.fullName }) }}">Wyślij zdjęcie</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

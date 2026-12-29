@@ -1,0 +1,18 @@
+{% set places = agrosello_catalog_positions(hookable_metadata.context.product) %}
+{% if places is not empty %}
+    <div class="as-incat">
+        <p class="as-incat__title">{{ ux_icon('tabler:book-2') }} Występuje w katalogach</p>
+        <ul class="as-incat__list">
+            {% for place in places %}
+                {% set assembly = place.assembly %}
+                <li>
+                    <a href="{{ path('app_shop_catalog_assembly', { machineSlug: assembly.machine.slug, assemblySlug: assembly.slug }) }}#poz-{{ place.number }}">
+                        <span class="as-ahead__badge">{{ assembly.machine.badge }}</span>
+                        <span>{{ assembly.machine.name }} › {{ assembly.name }}</span>
+                        <span class="as-incat__pos">poz. {{ place.number }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

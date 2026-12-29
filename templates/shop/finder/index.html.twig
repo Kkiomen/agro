@@ -1,0 +1,70 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}Dobierz część do maszyny | {{ parent() }}{% endblock %}
+
+{% block content %}
+<div class="container as-section as-wizard" data-as-wizard>
+    {% include 'shop/catalog/_breadcrumbs.html.twig' with { items: [{ label: 'Dobierz część' }] } %}
+    <h1 class="as-section__title">Do jakiej maszyny szukasz części?</h1>
+    <p class="text-body-secondary">Trzy kliknięcia: marka, model, silnik. Potem pokażemy tylko części, które pasują.</p>
+
+    <ol class="as-steps" aria-label="Kroki">
+        <li class="is-current" data-step-label="brand"><span>1</span> <b data-step-value>Marka</b></li>
+        <li data-step-label="model"><span>2</span> <b data-step-value>Model</b></li>
+        <li data-step-label="engine"><span>3</span> <b data-step-value>Silnik</b></li>
+    </ol>
+
+    <form method="post" action="{{ path('app_shop_finder_choose') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('agrosello_finder') }}">
+
+        <section data-step="brand" aria-label="Marka">
+            <div class="as-choice">
+                {% for brand, models in tree %}
+                    <button type="button" class="as-choice__item as-choice__item--brand" data-go="model" data-key="{{ loop.index }}" data-value="{{ brand }}">
+                        <strong>{{ brand }}</strong>
+                        <small>{{ models|keys|join(', ') }}</small>
+                    </button>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% for brand, models in tree %}
+            {% set b = loop.index %}
+            <section data-step="model" data-for="{{ b }}" aria-label="Model {{ brand }}">
+                <h2 class="as-wizard__title">{{ brand }} – wybierz model</h2>
+                <div class="as-choice as-choice--pictures">
+                    {% for model, variants in models %}
+                        {% set v = variants|first %}
+                        {% set several = variants|length > 1 %}
+                        <button class="as-choice__item" {% if several %}type="button" data-go="engine" data-key="{{ b }}-{{ loop.index }}" data-value="{{ model }}"{% else %}type="submit" name="variant" value="{{ v.slug }}"{% endif %}>
+                            {{ include('shop/finder/_picture.html.twig', { variant: v }) }}
+                            <strong>{{ several ? model : v.name }}</strong>
+                            <small>{{ several ? 'różne silniki – zapytamy za chwilę' : (v.engine ? 'silnik ' ~ v.engine.fullName : 'maszyna bez silnika') }}</small>
+                        </button>
+                    {% endfor %}
+                </div>
+            </section>
+            {% for model, variants in models %}{% if variants|length > 1 %}
+                <section data-step="engine" data-for="{{ b }}-{{ loop.index }}" aria-label="Silnik {{ brand }} {{ model }}">
+                    <h2 class="as-wizard__title">{{ brand }} {{ model }} – jaki masz silnik?</h2>
+                    <p class="text-body-secondary">Ten model wychodził z różnymi silnikami i części nie są wymienne. Najprościej policzyć wtryskiwacze albo odczytać tabliczkę na bloku.</p>
+                    <div class="as-choice as-choice--engine">
+                        {% for v in variants %}
+                            <button class="as-choice__item" type="submit" name="variant" value="{{ v.slug }}">
+                                <span class="as-cyl" aria-hidden="true">{% for i in 1..v.engine.cylinders %}<i></i>{% endfor %}</span>
+                                <strong>{{ v.engine.fullName }}</strong>
+                                <span>{{ v.engine.cylindersLabel }} · {{ v.fullName }}</span>
+                                {% if v.engine.hint %}<small>{{ v.engine.hint }}</small>{% endif %}
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <p class="as-wizard__unsure">Nie wiesz, który? <a href="{{ path('app_shop_part_inquiry', { maszyna: brand ~ ' ' ~ model }) }}">Wyślij zdjęcie silnika lub tabliczki</a> – sprawdzimy.</p>
+                </section>
+            {% endif %}{% endfor %}
+        {% endfor %}
+    </form>
+
+    <button type="button" class="btn btn-outline-secondary mt-4" data-wizard-back hidden>{{ ux_icon('tabler:arrow-left', { class: 'icon' }) }} Wróć</button>
+    <p class="as-wizard__other">Nie ma Twojej maszyny? <a href="{{ path('app_shop_part_inquiry') }}">Napisz, czego szukasz</a> – dobierzemy część ręcznie.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% set product = hookable_metadata.context.product %}
+{% if not product.simple %}
+    <div class="as-buyform__variants">
+        {% if product.variantSelectionMethodChoice %}{% hook 'variants' %}{% else %}{% hook 'options' %}{% endif %}
+    </div>
+{% endif %}
